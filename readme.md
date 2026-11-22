@@ -171,8 +171,9 @@ flowchart LR
 ```
 backend/            Spring Boot application and tests
 frontend/           Blazor Server + MudBlazor
+database/           Database scripts
 infra/              Terraform (network, rds, alb, ecs, storage, cdn, dns, monitoring)
 models/             architecture relevant graphs and .mds
-docker-compose.yml  local PostgreSQL
+compose.yml  local PostgreSQL
 .github/workflows/  GitHub Actions workflows
 ```
