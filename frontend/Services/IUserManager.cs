@@ -1,5 +1,7 @@
 namespace minimoodle.Services;
 
+using minimoodle.Dtos;
+
 public interface IUserManager
 {
     Task<Result<IEnumerable<MaterialDto>>> GetMaterials(CancellationToken cancellationToken = default);
