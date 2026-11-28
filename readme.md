@@ -33,7 +33,7 @@ A small web platform for distributing learning materials (text and images) to se
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|"HTTPS (page + SignalR/WebSocket)"| FE[Frontend<br/>Blazor Server + MudBlazor]
+    U[Browser] -->|"HTTPS (static page)"| FE[Frontend<br/>Blazor Server + MudBlazor]
     FE -->|"HTTP, localhost"| BE[Backend<br/>Spring Boot REST API]
     BE -->|JDBC| DB[(PostgreSQL<br/>users, materials, grants)]
     BE -->|upload / delete<br/>validated| FS[(Object storage<br/>image files)]
@@ -49,7 +49,7 @@ flowchart LR
 
 | Component | Responsibility |
 |---|---|
-| Frontend | Blazor Server application: the UI is rendered on the server and kept in sync with the browser over a persistent SignalR (WebSocket) connection. Provides login, admin screens (users, materials, access) and the user material view. It is the only client of the backend, calls it over `localhost` and keeps the JWT on the server side, so the browser only holds a session cookie. |
+| Frontend | Blazor Server application: the UI is rendered on the server. Provides login, admin screens (users, materials, access) and the user material view. It is the only client of the backend, calls it over `localhost` and keeps the JWT on the server side, so the browser only holds a session cookie. |
 | Backend | Authentication (BCrypt + JWT), authorization of every material access, upload validation (type, size), presigned URL generation. Not reachable from the internet, only from the frontend container. |
 | PostgreSQL | Users, materials (metadata and text), access grants, S3 object keys. |
 | Object storage | Image binaries. The bucket is fully private. The browser loads images directly from it via presigned URLs. |
