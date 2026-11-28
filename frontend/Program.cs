@@ -10,11 +10,21 @@ builder.Services.AddMudServices();
 // Add services to the container.
 builder.Services.AddRazorComponents();
 
-/*
-builder.Services.AddScoped<IAuthService, AuthService>();
+
+//builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserManager, UserManager>();
 builder.Services.AddScoped<IAdminManager, AdminManager>();
-*/
+
+
+builder.Services.AddHttpClient("BackendApi", client =>
+{
+    var backendApiUrl = builder.Configuration["BACKEND_API_URL"];
+    if (string.IsNullOrEmpty(backendApiUrl))
+    {
+        throw new ArgumentException("BACKEND_API_URL is not configured.");
+    }
+    client.BaseAddress = new Uri(backendApiUrl);
+});
 
 var app = builder.Build();
 
