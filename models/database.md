@@ -12,6 +12,7 @@ erDiagram
     MATERIAL {
         varchar material_id PK
         varchar type
+        text display_name
         timestamp created_at
     }
 
