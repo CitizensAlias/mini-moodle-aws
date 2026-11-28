@@ -8,6 +8,7 @@ CREATE TABLE users (
 CREATE TABLE materials (
     material_id VARCHAR PRIMARY KEY,
     type VARCHAR NOT NULL,
+    display_name TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
