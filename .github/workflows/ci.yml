@@ -14,3 +14,5 @@ jobs:
   backend:
      name: Backend
      uses: ./.github/workflows/backend-build.yml
+     permissions:
+       contents: write
