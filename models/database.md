@@ -3,31 +3,33 @@
 ```mermaid
 erDiagram
     USER {
-        varchar user_id PK
+        UUID user_id PK
+        varchar user_name
         varchar password_hash
         boolean is_admin
         timestamp created_at
     }
 
     MATERIAL {
-        varchar material_id PK
+        UUID material_id PK
         varchar type
-        text display_name
+        varchar display_name
+        text description
         timestamp created_at
     }
 
     TEXT_MATERIAL {
-        varchar text_id PK, FK
+        UUID text_id PK, FK
         text content
     }
 
     IMAGE_MATERIAL {
-        varchar image_id PK, FK
+        UUID image_id PK, FK
         varchar s3_object_key
     }
 
     USER_MATERIAL_ACCESS {
-        varchar user_id PK, FK
+        UUID user_id PK, FK
         varchar material_id PK, FK
     }
 
