@@ -156,7 +156,10 @@ flowchart LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR, push to main | Build, unit tests, integration tests, SonarCloud, CodeQL, gitleaks |
+| `.github/workflows/ci.yml` | PR, push to main | Central workflow triggering the other workflows: frontend, backend |
+| `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
 | `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
@@ -177,3 +180,19 @@ models/             architecture relevant graphs and .mds
 compose.yml  local PostgreSQL
 .github/workflows/  GitHub Actions workflows
 ```
+
+## 7. Tests
+The application implements the following tests:
+- Unit-Tests: Wrote tests with JUnit and AssertJ to verify the functionality of backend methods.
+- Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontaienrs.
+- System-Tests: Used Selenium to test end-to-end user workflows.
+- Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
+- Regression-Tests: (NOT YET IMPLEMENTED)
+
+## 8. Security
+- Dependabot: Checks Maven dependencies daily for vulnerabilities. 
+- GitHub Secret Scanning: Activated to automatically catch pushed secrets.
+- Git-Leaks: Compare workflow - Used to catch pushed secrets with Github Actions.
+
+## 9. KI-Usage
+AI was used to improve the text’s clarity and correct grammar and spelling errors.

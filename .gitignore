@@ -623,4 +623,7 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+# Target folder
+backend/target/*
+
 # End of https://www.toptal.com/developers/gitignore/api/java,csharp,terraform,linux,windows,visualstudiocode,jetbrains

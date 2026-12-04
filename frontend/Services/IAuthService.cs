@@ -1,5 +1,7 @@
 namespace minimoodle.Services;
 
+using minimoodle.Dtos;
+
 public interface IAuthService
 {
     Task<Result> Login(string username, string password, CancellationToken cancellationToken = default);
