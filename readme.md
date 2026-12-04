@@ -156,7 +156,10 @@ flowchart LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR, push to main | Build, unit tests, integration tests, SonarCloud, CodeQL, gitleaks |
+| `.github/workflows/ci.yml` | PR, push to main | Central workflow triggering the other workflows: frontend, backend |
+| `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
 | `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
