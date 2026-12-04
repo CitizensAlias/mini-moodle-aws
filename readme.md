@@ -188,5 +188,10 @@ The application implements the following tests:
 - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
 - Regression-Tests: (NOT YET IMPLEMENTED)
 
-## 8. KI-Usage
+## 8. Security
+- Dependabot: Checks Maven dependencies daily for vulnerabilities. 
+- GitHub Secret Scanning: Activated to automatically catch pushed secrets.
+- Git-Leaks: Compare workflow - Used to catch pushed secrets with Github Actions.
+
+## 9. KI-Usage
 AI was used to improve the text’s clarity and correct grammar and spelling errors.
