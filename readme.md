@@ -172,13 +172,13 @@ flowchart LR
 ## 6. Repository Layout
 
 ```
+.github/            GitHub Actions workflows and dependabot configuration
 backend/            Spring Boot application and tests
-frontend/           Blazor Server + MudBlazor
 database/           Database scripts
+docker/             Docker files including: database
+frontend/           Blazor Server + MudBlazor
 infra/              Terraform (network, rds, alb, ecs, storage, cdn, dns, monitoring)
 models/             architecture relevant graphs and .mds
-compose.yml  local PostgreSQL
-.github/workflows/  GitHub Actions workflows
 ```
 
 ## 7. Tests
