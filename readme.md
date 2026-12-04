@@ -179,3 +179,14 @@ models/             architecture relevant graphs and .mds
 docker-compose.yml  local PostgreSQL
 .github/workflows/  GitHub Actions workflows
 ```
+
+## 7. Tests
+The application implements the following tests:
+- Unit-Tests: Wrote tests with JUnit and AssertJ to verify the functionality of backend methods.
+- Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontaienrs.
+- System-Tests: Used Selenium to test end-to-end user workflows.
+- Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
+- Regression-Tests: (NOT YET IMPLEMENTED)
+
+## 8. KI-Usage
+AI was used to improve the text’s clarity and correct grammar and spelling errors.
