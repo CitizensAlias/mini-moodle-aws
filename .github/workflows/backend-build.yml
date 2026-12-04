@@ -5,14 +5,13 @@ on:
 
 jobs:
   build-spring:
+    permissions:
+      contents: write
     name: Build Spring
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./backend
-
-    permissions:
-      contents: write
 
     steps:
       - uses: actions/checkout@v4
