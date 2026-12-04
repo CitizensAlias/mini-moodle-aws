@@ -5,8 +5,6 @@ on:
 
 jobs:
   build-spring:
-    permissions:
-      contents: write
     name: Build Spring
     runs-on: ubuntu-latest
     defaults:
