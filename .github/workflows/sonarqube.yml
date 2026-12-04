@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: ["main"]
 
-# the following is pasted from sonarcloud
+# The following is pasted from SonarCloud.
 jobs:
   sonarqube:
     name: SonarQube
