@@ -1,5 +1,7 @@
 namespace minimoodle.Services;
 
+using minimoodle.Enums;
+
 public sealed class Result
 {
     public bool IsSuccess { get; }

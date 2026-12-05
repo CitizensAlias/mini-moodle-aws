@@ -1,6 +1,7 @@
 namespace minimoodle.Services;
 
 using minimoodle.Services.ApiDtos;
+using minimoodle.Enums;
 using System.Net;
 using System.Net.Http.Json;
 
