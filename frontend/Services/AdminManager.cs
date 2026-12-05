@@ -6,9 +6,9 @@ public class AdminManager : IAdminManager
 {
     private readonly HttpClient _httpClient;
 
-    public AdminManager(IHttpClientFactory httpClientFactory)
+    public AdminManager(HttpClient httpClient)
     {
-        _httpClient = httpClientFactory.CreateClient("BackendApi");
+        _httpClient = httpClient;
     }
 
     public async Task<Result<IEnumerable<UserDto>>> GetUsers(CancellationToken cancellationToken = default)

@@ -6,9 +6,9 @@ public class UserManager : IUserManager
 {
     private readonly HttpClient _httpClient;
 
-    public UserManager(IHttpClientFactory httpClientFactory)
+    public UserManager(HttpClient httpClient)
     {
-        _httpClient = httpClientFactory.CreateClient("BackendApi");
+        _httpClient = httpClient;
     }
 
     public async Task<Result<IEnumerable<MaterialDto>>> GetMaterials(CancellationToken cancellationToken = default)
