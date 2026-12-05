@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using minimoodle.Dtos;
 using minimoodle.Services.ApiDtos;
+using minimoodle.Enums;
 
 public class AuthService : IAuthService
 {

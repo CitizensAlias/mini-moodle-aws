@@ -1,6 +1,7 @@
 namespace minimoodle.Services;
 
 using minimoodle.Dtos;
+using minimoodle.Enums;
 
 public interface IUserManager
 {
