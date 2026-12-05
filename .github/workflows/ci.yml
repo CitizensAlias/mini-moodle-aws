@@ -10,9 +10,13 @@ jobs:
   frontend:
     name: Frontend
     uses: ./.github/workflows/frontend-build.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   backend:
      name: Backend
      uses: ./.github/workflows/backend-build.yml
+     secrets:
+       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
      permissions:
        contents: write
