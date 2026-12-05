@@ -1,3 +1,5 @@
+namespace minimoodle.Enums;
+
 public enum ResultError
 {
     GeneralError,
