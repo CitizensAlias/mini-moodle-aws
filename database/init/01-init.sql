@@ -26,6 +26,6 @@ CREATE TABLE image_material (
 
 CREATE TABLE user_material_access (
     user_id UUID NOT NULL REFERENCES users (user_id) ON DELETE CASCADE,
-    material_id VARCHAR(255) NOT NULL REFERENCES materials (material_id) ON DELETE CASCADE,
+    material_id UUID NOT NULL REFERENCES materials (material_id) ON DELETE CASCADE,
     PRIMARY KEY (user_id, material_id)
 );
