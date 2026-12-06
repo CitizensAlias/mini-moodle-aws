@@ -188,6 +188,7 @@ The application implements the following tests:
 - System-Tests: Used Selenium to test end-to-end user workflows.
 - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
 - Regression-Tests: (NOT YET IMPLEMENTED)
+- Flaky tests get caught by maven plugin.
 
 ## 8. Security
 - Dependabot: Checks Maven dependencies daily for vulnerabilities. 
