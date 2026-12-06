@@ -29,14 +29,11 @@ jobs:
       - name: Build with Maven
         run: mvn -B package --file pom.xml
 
-      # beim maven brauchst du sowas wahrscheinlich:
-      # - name: Build and SonarQube Analysis
-      #   env:
-      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      #   run: >
-      #     mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-      #     --file pom.xml
-      #     -Dsonar.projectKey=citizensalias_mini-moodle-aws_backend
-      #     -Dsonar.organization=citizensalias
-      #     -Dsonar.host.url=https://sonarcloud.io
-      #     -Dsonar.coverage.exclusions=**/*
+      - name: Build and SonarQube Analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: >
+          mvn -B clean verify
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
