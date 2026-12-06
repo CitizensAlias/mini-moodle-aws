@@ -37,5 +37,6 @@ jobs:
             org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
             --file pom.xml \
             -Dsonar.projectKey=citizensalias_mini-moodle-aws_backend \
+            -Dsonar.organization=citizensalias \
             -Dsonar.host.url=https://sonarcloud.io \
             '-Dsonar.coverage.exclusions=**/*'
