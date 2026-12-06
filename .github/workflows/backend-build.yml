@@ -35,7 +35,6 @@ jobs:
         run: >
           mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           --file pom.xml
-          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
           /k:"citizensalias_mini-moodle-aws_backend"
           /o:"citizensalias"
           /d:sonar.token="$SONAR_TOKEN"
