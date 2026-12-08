@@ -38,4 +38,6 @@ jobs:
             -Dsonar.qualitygate.wait=true \
             -Dsonar.projectKey=citizensalias_mini-moodle-aws_backend \
             -Dsonar.organization=citizensalias \
-            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml \
+            -Dsonar.java.pmd.reportPaths=target/pmd.xml
