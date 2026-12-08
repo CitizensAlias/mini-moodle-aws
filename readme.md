@@ -1,5 +1,8 @@
 # Mini-Moodle on AWS
 
+[![Backend](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
+[![Frontend](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_frontend)
+
 ## 1. Application and Problem Statement
 
 A small web platform for distributing learning materials (text and images) to selected users.
