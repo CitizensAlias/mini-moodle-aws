@@ -34,10 +34,8 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: >
-          mvn -B clean verify \
-            org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-            --file pom.xml \
+          mvn -B --file pom.xml clean verify sonar:sonar \
+            -Dsonar.qualitygate.wait=true \
             -Dsonar.projectKey=citizensalias_mini-moodle-aws_backend \
             -Dsonar.organization=citizensalias \
-            -Dsonar.host.url=https://sonarcloud.io \
-            '-Dsonar.coverage.exclusions=**/*'
+            -Dsonar.host.url=https://sonarcloud.io
