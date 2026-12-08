@@ -198,6 +198,8 @@ The application implements the following tests:
 ## 9. Backend
 - JaCoCo: Used to generates reports showing covered and untested lines or branches.
 - Checkstyle: Google Java Checkstyle rules are used and enforced locally via IntelliJ Plugin google-java-format.
+- PMD: Static code analysis of Source Code for catching empty catch-blocks, complex code, etc.
+- SpotBug: Static code analysis of compiled Byte Code catching NullPointerExceptions, etc.
 
 ## 9. KI-Usage
 AI was used to improve the text’s clarity and correct grammar and spelling errors as well as for generating Javadoc.
