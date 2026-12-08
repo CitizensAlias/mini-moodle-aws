@@ -1,9 +1,9 @@
 # Mini-Moodle on AWS
 
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
-![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml)
-![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml)
-![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml)
+![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
+![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml/badge.svg)
+![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
 
 
 ## 1. Application and Problem Statement
