@@ -184,16 +184,20 @@ models/             architecture relevant graphs and .mds
 ## 7. Tests
 The application implements the following tests:
 - Unit-Tests: Wrote tests with JUnit and AssertJ to verify the functionality of backend methods.
-- Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontaienrs.
+- Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontainers.
 - System-Tests: Used Selenium to test end-to-end user workflows.
 - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
 - Regression-Tests: (NOT YET IMPLEMENTED)
 - Flaky tests get caught by maven plugin.
 
 ## 8. Security
-- Dependabot: Checks Maven dependencies daily for vulnerabilities. 
+- Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for Github Actions and Docker.
 - GitHub Secret Scanning: Activated to automatically catch pushed secrets.
-- Git-Leaks: Compare workflow - Used to catch pushed secrets with Github Actions.
+- Git-Leaks: Compare workflow - Used to catch pushed secrets with GitHub Actions.
+
+## 9. Backend
+- JaCoCo: Used to generates reports showing covered and untested lines or branches.
+- Checkstyle: Google Java Checkstyle rules are used and enforced locally via IntelliJ Plugin google-java-format.
 
 ## 9. KI-Usage
-AI was used to improve the text’s clarity and correct grammar and spelling errors.
+AI was used to improve the text’s clarity and correct grammar and spelling errors as well as for generating Javadoc.
