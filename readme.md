@@ -1,7 +1,8 @@
 # Mini-Moodle on AWS
 
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
-![Build](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/ci.yml/badge.svg)
+![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml/badge.svg)
+![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
 ![Mutation](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/mutation.yml/badge.svg)
 
@@ -162,9 +163,8 @@ flowchart LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR, push to main | Central workflow triggering the other workflows: frontend, backend |
-| `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
-| `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/backend-build.yml` | PR, push to main | Build |
+| `.github/workflows/frontend-build.yml` | PR, push to main | Build |
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
 | `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |

@@ -1,10 +1,10 @@
 name: Backend Build
 
 on:
-  workflow_call:
-    secrets:
-      SONAR_TOKEN:
-        required: true
+  pull_request:
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
 
 jobs:
   build-spring:
@@ -32,7 +32,12 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-        run: >
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::warning::Secret SONAR_TOKEN missing, analysis skipped."
+            exit 0
+          fi
+          
           mvn -B --file pom.xml clean verify sonar:sonar \
             -Dsonar.qualitygate.wait=true \
             -Dsonar.projectKey=citizensalias_mini-moodle-aws_backend \
