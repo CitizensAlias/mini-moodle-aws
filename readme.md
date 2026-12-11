@@ -3,6 +3,7 @@
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
 ![Build](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/ci.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
+![Trivy](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/trivy.yml/badge.svg)
 
 
 ## 1. Application and Problem Statement
@@ -165,6 +166,7 @@ flowchart LR
 | `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
 | `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
 | `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
+| `.github/workflows/trivy.yml` | PR, push to main | Trivy |
 | `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
@@ -196,9 +198,10 @@ The application implements the following tests:
 - Flaky tests get caught by maven plugin.
 
 ## 8. Security
-- Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for Github Actions and Docker.
+- Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for GitHub Actions and Docker.
 - GitHub Secret Scanning: Activated to automatically catch pushed secrets.
 - Git-Leaks: Compare workflow - Used to catch pushed secrets with GitHub Actions.
+- Trivy: Scanning of container images.
 
 ## 9. Backend
 - JaCoCo: Used to generates reports showing covered and untested lines or branches.
