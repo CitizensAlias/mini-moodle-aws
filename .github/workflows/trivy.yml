@@ -14,7 +14,7 @@ jobs:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/demo:${{ github.sha }}
+          image-ref: ghcr.io/${{ github.repository_owner }}/mini-moodle-aws:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
