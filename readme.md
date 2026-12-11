@@ -3,6 +3,7 @@
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
 ![Build](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/ci.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
+![Mutation](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/mutation.yml/badge.svg)
 
 
 ## 1. Application and Problem Statement
@@ -26,7 +27,7 @@ A small web platform for distributing learning materials (text and images) to se
 * **S3 (Simple Storage Service)** - provides scalable object storage for data, backups, and Terraform state files.
 * **ECR (Elastic Container Registry)** - stores, manages, and deploys Docker container images.
 * **ECS (Elastic Container Service)** - orchestrates and manages Docker containers.
-* **ECS Fargate** - runs containers serverlessly without managing underlying EC2 instances.
+* **ECS Fargate** - runs containers serverless without managing underlying EC2 instances.
 * **R53 (Amazon Route 53)** - provides scalable DNS routing to translate domain names into IP addresses.
 * **ALB (Application Load Balancer)** - distributes incoming HTTP/HTTPS traffic across multiple targets.
 * **RDS (Relational Database Service)** - sets up, operates, and scales managed relational databases.
@@ -164,6 +165,7 @@ flowchart LR
 | `.github/workflows/ci.yml` | PR, push to main | Central workflow triggering the other workflows: frontend, backend |
 | `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
 | `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
+| `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
 | `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
@@ -194,6 +196,7 @@ The application implements the following tests:
 - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
 - Regression-Tests: (NOT YET IMPLEMENTED)
 - Flaky tests get caught by maven plugin.
+- Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
 
 ## 8. Security
 - Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for Github Actions and Docker.
