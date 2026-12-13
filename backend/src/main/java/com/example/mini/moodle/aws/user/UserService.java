@@ -6,20 +6,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
+/** Provides operations for saving, deleting, and finding users. */
 @Service
 public class UserService {
 
   private final UserRepository userRepository;
 
-    @SuppressFBWarnings(
-            value = "EI_EXPOSE_REP2",
-            justification =
-                    "UserRepository is a custom implementation from this software.")
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP2",
+      justification = "UserRepository is a custom implementation from this software.")
   public UserService(UserRepository userRepository) {
     this.userRepository = userRepository;
   }
@@ -79,7 +78,7 @@ public class UserService {
     UUID uuid;
     try {
       uuid = UUID.fromString(userId);
-    } catch (IllegalArgumentException _) {
+    } catch (IllegalArgumentException unused) {
       return Optional.empty();
     }
 

@@ -55,7 +55,7 @@ public class UserRepository {
         .query(
             "SELECT user_id, user_name, password_hash, is_admin, created_at FROM users "
                 + "WHERE user_name = ?",
-            (resultSet, _) -> {
+            (resultSet, unused) -> {
               Instant createdAt =
                   resultSet.getObject(USER_CREATED_AT, OffsetDateTime.class).toInstant();
 
@@ -83,7 +83,7 @@ public class UserRepository {
         .query(
             "SELECT user_id, user_name, password_hash, is_admin, created_at FROM users "
                 + "WHERE user_id = ?",
-            (resultSet, _) -> {
+            (resultSet, unused) -> {
               Instant createdAt =
                   resultSet.getObject(USER_CREATED_AT, OffsetDateTime.class).toInstant();
 
@@ -109,7 +109,7 @@ public class UserRepository {
     return jdbcTemplate
         .query(
             "SELECT user_id, user_name, password_hash, is_admin, created_at FROM users ",
-            (resultSet, _) -> {
+            (resultSet, unused) -> {
               Instant createdAt =
                   resultSet.getObject(USER_CREATED_AT, OffsetDateTime.class).toInstant();
 
