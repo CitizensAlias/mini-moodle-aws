@@ -4,14 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.junit.jupiter.Container;
@@ -55,37 +56,6 @@ class UserRepositoryIT {
   }
 
   @Test
-  void saveUserWithNullAdminAndFindByUsername() {
-    testUser.setUsername("saveUserWithNullAdminAndFindByUsername");
-    testUser.setAdmin(null);
-    userRepository.save(testUser);
-    assertThat(userRepository.findByUserName(testUser.getUsername())).isPresent();
-  }
-
-  @Test
-  void saveUserWithNullCreatedAtAndFindByUsername() {
-    testUser.setUsername("saveUserWithNullCreatedAtAndFindByUsername");
-    testUser.setCreateAt(null);
-    userRepository.save(testUser);
-    assertThat(userRepository.findByUserName(testUser.getUsername())).isPresent();
-  }
-
-  @Test
-  void findsEmptyByNullUsername() {
-    assertEquals(Optional.empty(), userRepository.findByUserName(null));
-  }
-
-  @Test
-  void findsEmptyByEmptyUsername() {
-    assertEquals(Optional.empty(), userRepository.findByUserName(""));
-  }
-
-  @Test
-  void findsEmptyForUnknownUser() {
-    assertThat(userRepository.findByUserName("unknown")).isEmpty();
-  }
-
-  @Test
   void rejectsToSaveNullUser() {
     assertThatThrownBy(() -> userRepository.save(null)).isInstanceOf(NullPointerException.class);
   }
@@ -94,20 +64,22 @@ class UserRepositoryIT {
   void rejectsToSaveUserWithNoData() {
     User emptyUser = User.builder().build();
     assertThatThrownBy(() -> userRepository.save(emptyUser))
-        .isInstanceOf(ValidationException.class);
+        .isInstanceOf(NullPointerException.class);
   }
 
   @Test
   void rejectsToSaveUserWithNoUsername() {
     testUser.setUsername(null);
-    assertThatThrownBy(() -> userRepository.save(testUser)).isInstanceOf(ValidationException.class);
+    assertThatThrownBy(() -> userRepository.save(testUser))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test
   void rejectsToSaveUserWithNoPassword() {
     testUser.setUsername("rejectsToSaveUserWithNoPassword");
     testUser.setPassword(null);
-    assertThatThrownBy(() -> userRepository.save(testUser)).isInstanceOf(ValidationException.class);
+    assertThatThrownBy(() -> userRepository.save(testUser))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test
@@ -116,5 +88,68 @@ class UserRepositoryIT {
     userRepository.save(testUser);
     assertThatThrownBy(() -> userRepository.save(testUser))
         .isInstanceOf(DuplicateKeyException.class);
+  }
+
+  @Test
+  void findById() {
+    testUser.setUsername("findById");
+    userRepository.save(testUser);
+    Optional<User> foundUserByUsername = userRepository.findByUserName("findById");
+    assertThat(foundUserByUsername).isPresent();
+    Optional<User> foundUserById =
+        userRepository.findByUserId(foundUserByUsername.get().getUserId());
+    assertThat(foundUserById).isPresent();
+  }
+
+  @Test
+  void findsEmptyByNullUserId() {
+    assertEquals(Optional.empty(), userRepository.findByUserId(null));
+  }
+
+  @Test
+  void findsEmptyForUnknownUserId() {
+    assertThat(userRepository.findByUserId(UUID.randomUUID())).isEmpty();
+  }
+
+  @Test
+  void findAllUsersEmptyResult() {
+    assertThat(userRepository.findAll()).isEmpty();
+  }
+
+  @Test
+  void findAllUsers() {
+    userRepository.deleteAll();
+    testUser.setUsername("findAllUsers1");
+    userRepository.save(testUser);
+    testUser.setUsername("findAllUsers2");
+    userRepository.save(testUser);
+    testUser.setUsername("findAllUsers3");
+    userRepository.save(testUser);
+    assertThat(userRepository.findAll()).hasSize(3);
+  }
+
+  @Test
+  void deleteUserById() {
+    testUser.setUsername("deleteUserById");
+    userRepository.save(testUser);
+    Optional<User> foundUserByUsername = userRepository.findByUserName("deleteUserById");
+    assertThat(foundUserByUsername).isPresent();
+    userRepository.delete(foundUserByUsername.get());
+    Optional<User> notFoundUserByUsername = userRepository.findByUserName("deleteUserById");
+    assertThat(notFoundUserByUsername).isEmpty();
+  }
+
+  @Test
+  void deleteNotExistingUser() {
+    assertThatThrownBy(() -> userRepository.delete(null)).isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void deleteAllUsersEmptyResult() {
+    testUser.setUsername("saveUserWithNullCreatedAtAndFindByUserId");
+    userRepository.save(testUser);
+    assertThat(userRepository.findAll()).isNotEmpty();
+    userRepository.deleteAll();
+    assertThat(userRepository.findAll()).isEmpty();
   }
 }

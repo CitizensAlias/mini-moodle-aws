@@ -1,0 +1,193 @@
+package com.example.mini.moodle.aws.user;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import jakarta.validation.ValidationException;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+public class UserServiceTest {
+
+  @Mock private UserRepository userRepository;
+
+  @InjectMocks private UserService userService;
+
+  private User testUser;
+  private User savedUser;
+
+  @BeforeEach
+  void setup() {
+    testUser =
+        User.builder()
+            .username("")
+            .password("test")
+            .admin(Boolean.TRUE)
+            .createAt(Instant.now())
+            .build();
+
+    savedUser =
+        User.builder()
+            .userId(UUID.randomUUID())
+            .username("")
+            .password("test")
+            .admin(Boolean.TRUE)
+            .createAt(Instant.now())
+            .build();
+  }
+
+  @Test
+  void saveUser() {
+    testUser.setUsername("saveUserAndFindByUsername");
+    savedUser.setUsername("saveUserAndFindByUsername");
+    userService.save(testUser);
+    verify(userRepository).save(testUser);
+  }
+
+  @Test
+  void saveNullUser() {
+    assertThatThrownBy(() -> userService.save(null)).isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void saveUserWithoutUsername() {
+    assertThatThrownBy(() -> userService.save(testUser)).isInstanceOf(ValidationException.class);
+  }
+
+  @Test
+  void saveUserWithoutPassword() {
+    testUser.setUsername("saveUserWithoutPassword");
+    testUser.setPassword("");
+    assertThatThrownBy(() -> userService.save(testUser)).isInstanceOf(ValidationException.class);
+  }
+
+  @Test
+  void saveUserWithNullAdmin() {
+    testUser.setUsername("saveUserWithNullAdminAndFindByUsername");
+    testUser.setAdmin(null);
+
+    userService.save(testUser);
+
+    ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+    verify(userRepository).save(captor.capture());
+    assertNotNull(captor.getValue().getAdmin());
+  }
+
+  @Test
+  void saveUserWithNullCreateAt() {
+    testUser.setUsername("saveUserWithNullCreateAt");
+    testUser.setAdmin(Boolean.FALSE);
+    testUser.setCreateAt(null);
+
+    userService.save(testUser);
+
+    ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+    verify(userRepository).save(captor.capture());
+    assertNotNull(captor.getValue().getCreateAt());
+  }
+
+  @Test
+  void findUserByUsername() {
+    savedUser.setUsername("saveUserByUsername");
+    when(userRepository.findByUserName("saveUserByUsername"))
+        .thenReturn(Optional.ofNullable(savedUser));
+    assertThat(userService.findByUserName("saveUserByUsername")).isPresent();
+    verify(userRepository).findByUserName("saveUserByUsername");
+  }
+
+  @Test
+  void findsEmptyByNullUsername() {
+    assertEquals(Optional.empty(), userService.findByUserName(null));
+  }
+
+  @Test
+  void findsEmptyByEmptyUsername() {
+    assertEquals(Optional.empty(), userService.findByUserName(""));
+  }
+
+  @Test
+  void findUserByUserId() {
+    testUser.setUsername("saveUserByUserId");
+    testUser.setUserId(UUID.randomUUID());
+
+    when(userService.findByUserId(String.valueOf(testUser.getUserId())))
+        .thenReturn(Optional.ofNullable(testUser));
+    assertThat(userService.findByUserId(String.valueOf(testUser.getUserId()))).isPresent();
+    verify(userRepository).findByUserId(testUser.getUserId());
+  }
+
+  @Test
+  void findsEmptyForUnknownUser() {
+    assertThat(userService.findByUserName("unknown")).isEmpty();
+  }
+
+  @Test
+  void findsEmptyByNullUserId() {
+    assertEquals(Optional.empty(), userService.findByUserId(null));
+  }
+
+  @Test
+  void findsEmptyByEmptyUserId() {
+    assertEquals(Optional.empty(), userService.findByUserId(""));
+  }
+
+  @Test
+  void findsEmptyForNotUUIDUserId() {
+    assertThat(userService.findByUserId("unknown")).isEmpty();
+  }
+
+  @Test
+  void findsEmptyForUnknownUserId() {
+    assertThat(userService.findByUserId(UUID.randomUUID().toString())).isEmpty();
+  }
+
+  @Test
+  void findAll() {
+    userService.findAll();
+    verify(userRepository).findAll();
+  }
+
+  @Test
+  void deleteUserById() {
+    testUser.setUserId(UUID.randomUUID());
+    when(userService.findByUserId(testUser.getUserId().toString()))
+        .thenReturn(Optional.ofNullable(testUser));
+    assertThat(userService.delete(testUser)).isTrue();
+    verify(userRepository).delete(testUser);
+  }
+
+  @Test
+  void deleteNullUser() {
+    assertThatThrownBy(() -> userService.delete(null)).isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void deleteUserWithoutUserId() {
+    assertThatThrownBy(() -> userService.delete(testUser)).isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void deleteUserWithNoExistingUser() {
+    testUser.setUserId(UUID.randomUUID());
+    assertThat(userService.delete(testUser)).isFalse();
+  }
+
+  @Test
+  void deleteAll() {
+    userService.deleteAll();
+    verify(userRepository).deleteAll();
+  }
+}
