@@ -12,9 +12,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+/* Creates an admin account if the property is enabled at
+startup of the application and no user exists before. */
 @Component
 @ConditionalOnProperty(name = "app.admin.enabled", havingValue = "true")
-/* Creates an admin account if the property is enabled at startup of the application and no user exists before. */
 public class AdminBootstrap implements ApplicationRunner {
 
   private final UserService userService;
