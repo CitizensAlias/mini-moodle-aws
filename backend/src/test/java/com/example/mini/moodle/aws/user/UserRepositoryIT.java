@@ -15,6 +15,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -28,10 +29,11 @@ class UserRepositoryIT {
   static PostgreSQLContainer postgreSQLContainer =
       new PostgreSQLContainer("postgres:18-alpine")
           .withCopyFileToContainer(
-              MountableFile.forHostPath("../database/init/01-init.sql"),
+              MountableFile.forHostPath("../docker/database/init/01-init.sql"),
               "/docker-entrypoint-initdb.d/01-init.sql");
 
   @Autowired JdbcTemplate jdbcTemplate;
+  @Autowired private PasswordEncoder passwordEncoder;
 
   private UserRepository userRepository;
   private User testUser;
@@ -42,7 +44,7 @@ class UserRepositoryIT {
     testUser =
         User.builder()
             .username("")
-            .password("test")
+            .password(passwordEncoder.encode(UUID.randomUUID().toString()))
             .admin(Boolean.TRUE)
             .createAt(Instant.now())
             .build();
@@ -113,6 +115,7 @@ class UserRepositoryIT {
 
   @Test
   void findAllUsersEmptyResult() {
+    userRepository.deleteAll();
     assertThat(userRepository.findAll()).isEmpty();
   }
 
