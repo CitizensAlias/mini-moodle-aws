@@ -18,7 +18,8 @@ public class UserService {
 
   @SuppressFBWarnings(
       value = "EI_EXPOSE_REP2",
-      justification = "UserRepository is a custom implementation from this software.")
+      justification =
+          "Intentional reference to a Spring-managed collaborator; the container owns and manages this bean.")
   public UserService(UserRepository userRepository) {
     this.userRepository = userRepository;
   }
