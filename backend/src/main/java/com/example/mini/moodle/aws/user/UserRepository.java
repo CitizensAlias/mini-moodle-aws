@@ -50,7 +50,7 @@ public class UserRepository {
    * @param username the username to search for
    * @return an {@code Optional} containing the matching user, or empty if none is found
    */
-  public Optional<User> findByUserName(String username) {
+  public Optional<User> findByUsername(String username) {
     return jdbcTemplate
         .query(
             "SELECT user_id, user_name, password_hash, is_admin, created_at FROM users "

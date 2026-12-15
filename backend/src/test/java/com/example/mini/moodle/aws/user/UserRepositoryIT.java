@@ -52,7 +52,7 @@ class UserRepositoryIT {
   void saveUserAndFindByUsername() {
     testUser.setUsername("saveUserAndFindByUsername");
     userRepository.save(testUser);
-    assertThat(userRepository.findByUserName(testUser.getUsername())).isPresent();
+    assertThat(userRepository.findByUsername(testUser.getUsername())).isPresent();
   }
 
   @Test
@@ -94,7 +94,7 @@ class UserRepositoryIT {
   void findById() {
     testUser.setUsername("findById");
     userRepository.save(testUser);
-    Optional<User> foundUserByUsername = userRepository.findByUserName("findById");
+    Optional<User> foundUserByUsername = userRepository.findByUsername("findById");
     assertThat(foundUserByUsername).isPresent();
     Optional<User> foundUserById =
         userRepository.findByUserId(foundUserByUsername.get().getUserId());
@@ -132,10 +132,10 @@ class UserRepositoryIT {
   void deleteUserById() {
     testUser.setUsername("deleteUserById");
     userRepository.save(testUser);
-    Optional<User> foundUserByUsername = userRepository.findByUserName("deleteUserById");
+    Optional<User> foundUserByUsername = userRepository.findByUsername("deleteUserById");
     assertThat(foundUserByUsername).isPresent();
     userRepository.delete(foundUserByUsername.get());
-    Optional<User> notFoundUserByUsername = userRepository.findByUserName("deleteUserById");
+    Optional<User> notFoundUserByUsername = userRepository.findByUsername("deleteUserById");
     assertThat(notFoundUserByUsername).isEmpty();
   }
 
