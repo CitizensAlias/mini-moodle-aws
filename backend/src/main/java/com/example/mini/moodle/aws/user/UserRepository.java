@@ -25,7 +25,8 @@ public class UserRepository {
   @SuppressFBWarnings(
       value = "EI_EXPOSE_REP2",
       justification =
-          "Intentional reference to a Spring-managed collaborator; the container owns and manages this bean.")
+          "Intentional reference to a Spring-managed collaborator; "
+              + "the container owns and manages this bean.")
   public UserRepository(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
   }

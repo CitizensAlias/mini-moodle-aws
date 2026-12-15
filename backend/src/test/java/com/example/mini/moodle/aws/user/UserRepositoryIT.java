@@ -29,7 +29,7 @@ class UserRepositoryIT {
   static PostgreSQLContainer postgreSQLContainer =
       new PostgreSQLContainer("postgres:18-alpine")
           .withCopyFileToContainer(
-              MountableFile.forHostPath("../database/init/01-init.sql"),
+              MountableFile.forHostPath("../docker/database/init/01-init.sql"),
               "/docker-entrypoint-initdb.d/01-init.sql");
 
   @Autowired JdbcTemplate jdbcTemplate;

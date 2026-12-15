@@ -14,6 +14,7 @@ import org.springframework.util.CollectionUtils;
 
 @Component
 @ConditionalOnProperty(name = "app.admin.enabled", havingValue = "true")
+/* Creates an admin account if the property is enabled at startup of the application and no user exists before. */
 public class AdminBootstrap implements ApplicationRunner {
 
   private final UserService userService;
@@ -28,7 +29,8 @@ public class AdminBootstrap implements ApplicationRunner {
   @SuppressFBWarnings(
       value = "EI_EXPOSE_REP2",
       justification =
-          "Intentional reference to a Spring-managed collaborator; the container owns and manages this bean.")
+          "Intentional reference to a Spring-managed collaborator; "
+              + "the container owns and manages this bean.")
   public AdminBootstrap(UserService userService, PasswordEncoder passwordEncoder) {
     this.userService = userService;
     this.passwordEncoder = passwordEncoder;
