@@ -102,20 +102,20 @@ public class UserServiceTest {
   @Test
   void findUserByUsername() {
     savedUser.setUsername("saveUserByUsername");
-    when(userRepository.findByUserName("saveUserByUsername"))
+    when(userRepository.findByUsername("saveUserByUsername"))
         .thenReturn(Optional.ofNullable(savedUser));
-    assertThat(userService.findByUserName("saveUserByUsername")).isPresent();
-    verify(userRepository).findByUserName("saveUserByUsername");
+    assertThat(userService.findByUsername("saveUserByUsername")).isPresent();
+    verify(userRepository).findByUsername("saveUserByUsername");
   }
 
   @Test
   void findsEmptyByNullUsername() {
-    assertEquals(Optional.empty(), userService.findByUserName(null));
+    assertEquals(Optional.empty(), userService.findByUsername(null));
   }
 
   @Test
   void findsEmptyByEmptyUsername() {
-    assertEquals(Optional.empty(), userService.findByUserName(""));
+    assertEquals(Optional.empty(), userService.findByUsername(""));
   }
 
   @Test
@@ -131,7 +131,7 @@ public class UserServiceTest {
 
   @Test
   void findsEmptyForUnknownUser() {
-    assertThat(userService.findByUserName("unknown")).isEmpty();
+    assertThat(userService.findByUsername("unknown")).isEmpty();
   }
 
   @Test

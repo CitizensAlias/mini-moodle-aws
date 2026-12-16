@@ -58,12 +58,12 @@ public class UserService {
    * @param username the username to search for
    * @return an {@code Optional} containing the matching user, or empty if none is found
    */
-  public Optional<User> findByUserName(String username) {
+  public Optional<User> findByUsername(String username) {
     if (ObjectUtils.isEmpty(username)) {
       return Optional.empty();
     }
 
-    return userRepository.findByUserName(username);
+    return userRepository.findByUsername(username);
   }
 
   /**
