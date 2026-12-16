@@ -5,13 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.jsonwebtoken.ExpiredJwtException;
+import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class JwtUtilTest {
 
-  private final String base64Secret = "2jPv8pixtNgNyuAesEPtM2ux33UB8qHnHf+JeC8/bzo=";
+  private final String base64Secret = Base64.getEncoder().encodeToString(new byte[32]);
   private JwtUtil jwtUtil;
 
   @BeforeEach
