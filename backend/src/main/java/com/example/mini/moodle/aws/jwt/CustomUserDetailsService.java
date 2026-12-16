@@ -4,9 +4,12 @@ import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserRepository;
 import java.util.Collections;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+/** Loads user-specific data for Spring Security authentication. */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
@@ -19,6 +22,13 @@ public class CustomUserDetailsService implements UserDetailsService {
     this.userRepository = userRepository;
   }
 
+  /**
+   * Loads the user details associated with the supplied username.
+   *
+   * @param username the username used to locate the user
+   * @return the user's details for authentication and authorization
+   * @throws UsernameNotFoundException if no user exists with the supplied username
+   */
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     User user =
