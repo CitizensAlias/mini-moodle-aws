@@ -42,8 +42,8 @@ public class UserService {
       user.setAdmin(Boolean.FALSE);
     }
 
-    if (user.getCreateAt() == null) {
-      user.setCreateAt(Instant.now());
+    if (user.getCreatedAt() == null) {
+      user.setCreatedAt(Instant.now());
     }
 
     if (ObjectUtils.isEmpty(user.getUserId())) {

@@ -36,7 +36,7 @@ public class UserRepository {
         user.getUsername(),
         user.getPassword(),
         user.getAdmin(),
-        Timestamp.from(user.getCreateAt()));
+        Timestamp.from(user.getCreatedAt()));
   }
 
   /**
@@ -51,7 +51,7 @@ public class UserRepository {
         user.getUsername(),
         user.getPassword(),
         user.getAdmin(),
-        Timestamp.from(user.getCreateAt()),
+        Timestamp.from(user.getCreatedAt()),
         user.getUserId());
   }
 
@@ -75,7 +75,7 @@ public class UserRepository {
                   .username(resultSet.getString(USER_NAME))
                   .password(resultSet.getString(USER_PASSWORD))
                   .admin(resultSet.getBoolean(USER_IS_ADMIN))
-                  .createAt(createdAt)
+                  .createdAt(createdAt)
                   .build();
             },
             username)
@@ -103,7 +103,7 @@ public class UserRepository {
                   .username(resultSet.getString(USER_NAME))
                   .password(resultSet.getString(USER_PASSWORD))
                   .admin(resultSet.getBoolean(USER_IS_ADMIN))
-                  .createAt(createdAt)
+                  .createdAt(createdAt)
                   .build();
             },
             userId)
@@ -129,7 +129,7 @@ public class UserRepository {
                   .username(resultSet.getString(USER_NAME))
                   .password(resultSet.getString(USER_PASSWORD))
                   .admin(resultSet.getBoolean(USER_IS_ADMIN))
-                  .createAt(createdAt)
+                  .createdAt(createdAt)
                   .build();
             })
         .stream()

@@ -38,7 +38,7 @@ public class UserServiceTest {
             .username("")
             .password("test")
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     savedUser =
@@ -47,7 +47,7 @@ public class UserServiceTest {
             .username("")
             .password("test")
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
   }
 
@@ -99,13 +99,13 @@ public class UserServiceTest {
   void saveUserWithNullCreateAt() {
     testUser.setUsername("saveUserWithNullCreateAt");
     testUser.setAdmin(Boolean.FALSE);
-    testUser.setCreateAt(null);
+    testUser.setCreatedAt(null);
 
     userService.save(testUser);
 
     ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
     verify(userRepository).save(captor.capture());
-    assertNotNull(captor.getValue().getCreateAt());
+    assertNotNull(captor.getValue().getCreatedAt());
   }
 
   @Test

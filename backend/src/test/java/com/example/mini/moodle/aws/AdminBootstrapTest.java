@@ -44,7 +44,7 @@ public class AdminBootstrapTest {
             .username("")
             .password("test")
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     when(userService.findAll()).thenReturn(List.of(testUser));

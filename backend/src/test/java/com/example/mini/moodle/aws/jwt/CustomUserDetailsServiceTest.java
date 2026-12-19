@@ -40,7 +40,7 @@ public class CustomUserDetailsServiceTest {
             .username(username)
             .password(hashPassword)
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     testUserDetails =

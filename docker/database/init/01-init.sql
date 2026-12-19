@@ -14,12 +14,12 @@ CREATE TABLE materials (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE text_material (
+CREATE TABLE text_materials (
     text_id UUID PRIMARY KEY REFERENCES materials (material_id) ON DELETE CASCADE,
     content TEXT NOT NULL
 );
 
-CREATE TABLE image_material (
+CREATE TABLE image_materials (
     image_id UUID PRIMARY KEY REFERENCES materials (material_id) ON DELETE CASCADE,
     s3_object_key VARCHAR(255) NOT NULL
 );
