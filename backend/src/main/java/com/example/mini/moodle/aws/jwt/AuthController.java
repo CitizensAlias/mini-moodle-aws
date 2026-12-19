@@ -4,9 +4,9 @@ import com.example.mini.moodle.aws.dto.ApiResponse;
 import com.example.mini.moodle.aws.dto.ErrorResponse;
 import com.example.mini.moodle.aws.jwt.dto.request.LoginRequest;
 import com.example.mini.moodle.aws.jwt.dto.response.TokenResponse;
-import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
 import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.dto.response.UserResponse;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -90,7 +90,7 @@ public class AuthController {
       User user = userOptional.get();
       return ResponseEntity.ok(
           new UserResponse(
-              user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()));
+              user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreatedAt()));
     }
   }
 }

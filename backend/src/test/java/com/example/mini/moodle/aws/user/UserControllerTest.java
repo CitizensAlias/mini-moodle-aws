@@ -7,9 +7,9 @@ import static org.mockito.Mockito.when;
 import com.example.mini.moodle.aws.dto.ApiResponse;
 import com.example.mini.moodle.aws.dto.ErrorResponse;
 import com.example.mini.moodle.aws.jwt.dto.request.PasswordChangeRequest;
-import com.example.mini.moodle.aws.jwt.dto.request.UserCreateRequest;
-import com.example.mini.moodle.aws.jwt.dto.response.UserListResponse;
-import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.dto.request.UserCreateRequest;
+import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
+import com.example.mini.moodle.aws.user.dto.response.UserResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +36,7 @@ public class UserControllerTest {
           .username(username)
           .password(password)
           .admin(Boolean.TRUE)
-          .createAt(Instant.now())
+          .createdAt(Instant.now())
           .build();
   @Mock private UserService userService;
   @Mock private PasswordEncoder passwordEncoder;
@@ -72,7 +72,7 @@ public class UserControllerTest {
   void successMePassword() {
     testUser.setUserId(null);
     testUser.setAdmin(null);
-    testUser.setCreateAt(null);
+    testUser.setCreatedAt(null);
 
     when(userService.findUserByAuthorization(authorization)).thenReturn(Optional.of(testUser));
     when(passwordEncoder.encode(password)).thenReturn(password);
@@ -120,7 +120,7 @@ public class UserControllerTest {
             testUser.getUserId(),
             testUser.getUsername(),
             testUser.getAdmin(),
-            testUser.getCreateAt()),
+            testUser.getCreatedAt()),
         responseEntity.getBody());
   }
 
@@ -161,7 +161,7 @@ public class UserControllerTest {
   void failCreateUserFailSaveUser() {
     testUser.setUserId(null);
     testUser.setAdmin(null);
-    testUser.setCreateAt(null);
+    testUser.setCreatedAt(null);
 
     when(passwordEncoder.encode(password)).thenReturn(password);
     when(userService.findByUsername(username)).thenReturn(Optional.empty());
@@ -188,7 +188,7 @@ public class UserControllerTest {
             testUser.getUserId(),
             testUser.getUsername(),
             testUser.getAdmin(),
-            testUser.getCreateAt()),
+            testUser.getCreatedAt()),
         responseEntity.getBody());
 
     User saveUser = User.builder().username(username).password(password).build();

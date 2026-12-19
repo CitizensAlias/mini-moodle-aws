@@ -13,5 +13,5 @@ public class User {
   private String username;
   private String password;
   private Boolean admin;
-  private Instant createAt;
+  private Instant createdAt;
 }

@@ -46,7 +46,7 @@ class UserRepositoryIT {
             .username("")
             .password(passwordEncoder.encode(UUID.randomUUID().toString()))
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
   }
 

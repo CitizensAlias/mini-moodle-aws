@@ -3,9 +3,9 @@ package com.example.mini.moodle.aws.user;
 import com.example.mini.moodle.aws.dto.ApiResponse;
 import com.example.mini.moodle.aws.dto.ErrorResponse;
 import com.example.mini.moodle.aws.jwt.dto.request.PasswordChangeRequest;
-import com.example.mini.moodle.aws.jwt.dto.request.UserCreateRequest;
-import com.example.mini.moodle.aws.jwt.dto.response.UserListResponse;
-import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.dto.request.UserCreateRequest;
+import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
+import com.example.mini.moodle.aws.user.dto.response.UserResponse;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -77,7 +77,7 @@ public class UserController {
         users.stream()
             .map(user ->
                 new UserResponse(
-                    user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()))
+                    user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreatedAt()))
             .toList();
     return ResponseEntity.ok().body(new UserListResponse(userResponses));
   }
@@ -103,7 +103,7 @@ public class UserController {
     return ResponseEntity.ok()
         .body(
             new UserResponse(
-                user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()));
+                user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreatedAt()));
   }
 
   /**
@@ -144,7 +144,7 @@ public class UserController {
     return ResponseEntity.ok()
         .body(
             new UserResponse(
-                user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()));
+                user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreatedAt()));
   }
 
   /**

@@ -3,6 +3,7 @@ package com.example.mini.moodle.aws.config;
 import com.example.mini.moodle.aws.jwt.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -51,6 +52,8 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers("/api/users/me/password")
                 .hasAnyRole("ADMIN", "USER")
+                .requestMatchers(HttpMethod.GET, "/api/materials/*")
+                .authenticated()
                 .anyRequest()
                 .hasRole("ADMIN"))
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

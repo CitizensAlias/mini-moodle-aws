@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.jwt.dto.response;
+package com.example.mini.moodle.aws.user.dto.response;
 
 import com.example.mini.moodle.aws.dto.ApiResponse;
 import java.util.List;
