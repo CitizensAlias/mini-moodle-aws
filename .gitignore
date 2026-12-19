@@ -625,5 +625,6 @@ $RECYCLE.BIN/
 
 # Target folder
 backend/target/*
+backend/**/*http
 
 # End of https://www.toptal.com/developers/gitignore/api/java,csharp,terraform,linux,windows,visualstudiocode,jetbrains

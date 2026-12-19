@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.example.mini.moodle.aws.jwt.JwtUtil;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.Optional;
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 public class UserServiceTest {
 
   @Mock private UserRepository userRepository;
+  @Mock private JwtUtil jwtUtil;
 
   @InjectMocks private UserService userService;
 
@@ -189,5 +191,29 @@ public class UserServiceTest {
   void deleteAll() {
     userService.deleteAll();
     verify(userRepository).deleteAll();
+  }
+
+  @Test
+  void findUserByAuthorization() {
+    String username = "findUserByAuthorization";
+    savedUser.setUsername(username);
+    when(userRepository.findByUsername(username)).thenReturn(Optional.ofNullable(savedUser));
+
+    String token = UUID.randomUUID().toString();
+    when(jwtUtil.extractToken(token)).thenReturn(token);
+    when(jwtUtil.extractUsername(token)).thenReturn(username);
+
+    assertThat(userService.findUserByAuthorization(token)).isPresent();
+    verify(userRepository).findByUsername(username);
+  }
+
+  @Test
+  void findsEmptyByNullAuthorization() {
+    assertEquals(Optional.empty(), userService.findUserByAuthorization(null));
+  }
+
+  @Test
+  void findsEmptyByEmptyAuthorization() {
+    assertEquals(Optional.empty(), userService.findUserByAuthorization(""));
   }
 }
