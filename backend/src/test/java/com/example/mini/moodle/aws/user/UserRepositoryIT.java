@@ -58,6 +58,19 @@ class UserRepositoryIT {
   }
 
   @Test
+  void updateUser() {
+    testUser.setUsername("updateUser");
+    userRepository.save(testUser);
+    Optional<User> savedUser = userRepository.findByUsername("updateUser");
+    assertThat(savedUser).isPresent();
+    savedUser.get().setPassword("updateUser");
+    userRepository.update(savedUser.get());
+    Optional<User> updatedUser = userRepository.findByUsername("updateUser");
+    assertThat(updatedUser).isPresent();
+    assertEquals("updateUser", updatedUser.get().getPassword());
+  }
+
+  @Test
   void rejectsToSaveNullUser() {
     assertThatThrownBy(() -> userRepository.save(null)).isInstanceOf(NullPointerException.class);
   }

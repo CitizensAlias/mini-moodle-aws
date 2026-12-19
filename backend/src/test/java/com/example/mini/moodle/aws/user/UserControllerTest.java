@@ -148,6 +148,16 @@ public class UserControllerTest {
   }
 
   @Test
+  void failCreateUserWithUsernameAlreadyExists() {
+    when(userService.findByUsername(username)).thenReturn(Optional.of(testUser));
+    UserCreateRequest userCreateRequest = new UserCreateRequest(username, password);
+    ResponseEntity<ApiResponse> responseEntity = userController.create(userCreateRequest);
+    assertEquals(HttpStatus.CONFLICT, responseEntity.getStatusCode());
+    assertEquals(
+        new ErrorResponse("User with this username already exists"), responseEntity.getBody());
+  }
+
+  @Test
   void failCreateUserFailSaveUser() {
     testUser.setUserId(null);
     testUser.setAdmin(null);
@@ -166,7 +176,9 @@ public class UserControllerTest {
   @Test
   void successCreateUser() {
     when(passwordEncoder.encode(password)).thenReturn(password);
-    when(userService.findByUsername(username)).thenReturn(Optional.of(testUser));
+    when(userService.findByUsername(username))
+        .thenReturn(Optional.empty())
+        .thenReturn(Optional.of(testUser));
 
     UserCreateRequest userCreateRequest = new UserCreateRequest(username, password);
     ResponseEntity<ApiResponse> responseEntity = userController.create(userCreateRequest);

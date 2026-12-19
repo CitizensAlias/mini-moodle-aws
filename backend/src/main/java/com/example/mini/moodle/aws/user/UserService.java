@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -18,11 +17,6 @@ public class UserService {
   private final UserRepository userRepository;
   private final JwtUtil jwtUtil;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification =
-          "Intentional reference to a Spring-managed collaborator; "
-              + "the container owns and manages this bean.")
   public UserService(UserRepository userRepository, JwtUtil jwtUtil) {
     this.userRepository = userRepository;
     this.jwtUtil = jwtUtil;
@@ -52,7 +46,11 @@ public class UserService {
       user.setCreateAt(Instant.now());
     }
 
-    userRepository.save(user);
+    if (ObjectUtils.isEmpty(user.getUserId())) {
+      userRepository.save(user);
+    } else {
+      userRepository.update(user);
+    }
   }
 
   /**

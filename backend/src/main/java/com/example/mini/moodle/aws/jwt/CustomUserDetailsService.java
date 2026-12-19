@@ -3,7 +3,6 @@ package com.example.mini.moodle.aws.jwt;
 import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserRepository;
 import java.util.List;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,9 +16,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 
   private final UserRepository userRepository;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification = "UserRepository is a custom implementation from this software.")
   public CustomUserDetailsService(UserRepository userRepository) {
     this.userRepository = userRepository;
   }

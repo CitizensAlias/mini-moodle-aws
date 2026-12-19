@@ -2,7 +2,7 @@
 
 All requests to non-public endpoints include: `Authorization: Bearer <token>`.
 
-The JWT should contain at least the `user_id` and role (`ADMIN` or `USER`).
+The JWT should contain at least the `user_name` and role (`ADMIN` or `USER`).
 
 Use ISO 8601 strings for `datetime` values.
 

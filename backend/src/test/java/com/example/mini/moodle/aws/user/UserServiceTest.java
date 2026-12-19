@@ -54,9 +54,16 @@ public class UserServiceTest {
   @Test
   void saveUser() {
     testUser.setUsername("saveUserAndFindByUsername");
-    savedUser.setUsername("saveUserAndFindByUsername");
     userService.save(testUser);
     verify(userRepository).save(testUser);
+  }
+
+  @Test
+  void updateUser() {
+    testUser.setUserId(UUID.randomUUID());
+    testUser.setUsername("saveUserAndFindByUsername");
+    userService.save(testUser);
+    verify(userRepository).update(testUser);
   }
 
   @Test

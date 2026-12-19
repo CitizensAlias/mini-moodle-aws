@@ -6,7 +6,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -22,11 +21,6 @@ public class UserRepository {
 
   private final JdbcTemplate jdbcTemplate;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification =
-          "Intentional reference to a Spring-managed collaborator; "
-              + "the container owns and manages this bean.")
   public UserRepository(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
   }
@@ -43,6 +37,21 @@ public class UserRepository {
         user.getPassword(),
         user.getAdmin(),
         Timestamp.from(user.getCreateAt()));
+  }
+
+  /**
+   * Updates the specified user.
+   *
+   * @param user the user to update
+   */
+  public void update(User user) {
+    jdbcTemplate.update(
+        "UPDATE users SET user_name = ?, password_hash = ?, is_admin = ?, created_at = ? WHERE user_id = ?",
+        user.getUsername(),
+        user.getPassword(),
+        user.getAdmin(),
+        Timestamp.from(user.getCreateAt()),
+        user.getUserId());
   }
 
   /**

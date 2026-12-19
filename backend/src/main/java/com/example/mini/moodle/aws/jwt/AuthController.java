@@ -8,7 +8,6 @@ import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
 import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserService;
 import java.util.Optional;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,7 +15,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.util.ObjectUtils;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /** REST controller for handling authentication-related requests. */
 @RestController
@@ -27,11 +31,6 @@ public class AuthController {
   private final AuthenticationManager authenticationManager;
   private final JwtUtil jwtUtil;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification =
-          "Intentional reference to a Spring-managed collaborator; "
-              + "the container owns and manages this bean.")
   public AuthController(
       UserService userService, AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
     this.userService = userService;

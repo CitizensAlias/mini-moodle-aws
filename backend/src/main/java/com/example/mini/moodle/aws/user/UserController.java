@@ -9,13 +9,21 @@ import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.ObjectUtils;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+/** REST controller for handling user requests. */
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -23,11 +31,6 @@ public class UserController {
   private final UserService userService;
   private final PasswordEncoder passwordEncoder;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification =
-          "Intentional reference to a Spring-managed collaborator; "
-              + "the container owns and manages this bean.")
   public UserController(UserService userService, PasswordEncoder passwordEncoder) {
     this.userService = userService;
     this.passwordEncoder = passwordEncoder;
@@ -116,6 +119,12 @@ public class UserController {
         || ObjectUtils.isEmpty(userCreateRequest.temporaryPassword())) {
       return ResponseEntity.badRequest()
           .body(new ErrorResponse("Malformed body or invalid values"));
+    }
+
+    Optional<User> userExists = userService.findByUsername(userCreateRequest.username());
+    if (userExists.isPresent()) {
+      return ResponseEntity.status(HttpStatus.CONFLICT)
+          .body(new ErrorResponse("User with this username already exists"));
     }
 
     User user =
