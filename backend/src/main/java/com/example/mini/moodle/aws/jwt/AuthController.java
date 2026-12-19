@@ -31,6 +31,13 @@ public class AuthController {
   private final AuthenticationManager authenticationManager;
   private final JwtUtil jwtUtil;
 
+  /**
+   * Creates an {@code AuthController} with the services required for authentication.
+   *
+   * @param userService the service used to manage user data
+   * @param authenticationManager the manager used to authenticate users
+   * @param jwtUtil the utility used to create and manage JWTs
+   */
   public AuthController(
       UserService userService, AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
     this.userService = userService;

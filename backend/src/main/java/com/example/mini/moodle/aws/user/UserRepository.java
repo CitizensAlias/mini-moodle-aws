@@ -46,7 +46,8 @@ public class UserRepository {
    */
   public void update(User user) {
     jdbcTemplate.update(
-        "UPDATE users SET user_name = ?, password_hash = ?, is_admin = ?, created_at = ? WHERE user_id = ?",
+        "UPDATE users SET user_name = ?, password_hash = ?, "
+            + "is_admin = ?, created_at = ? WHERE user_id = ?",
         user.getUsername(),
         user.getPassword(),
         user.getAdmin(),
