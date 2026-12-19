@@ -4,10 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 import com.example.mini.moodle.aws.dto.ApiResponse;
-import com.example.mini.moodle.aws.jwt.dto.LoginRequest;
-import com.example.mini.moodle.aws.jwt.dto.MessageResponse;
-import com.example.mini.moodle.aws.jwt.dto.TokenResponse;
+import com.example.mini.moodle.aws.dto.ErrorResponse;
+import com.example.mini.moodle.aws.jwt.dto.request.LoginRequest;
+import com.example.mini.moodle.aws.jwt.dto.response.TokenResponse;
+import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.User;
+import com.example.mini.moodle.aws.user.UserService;
+import java.time.Instant;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +34,7 @@ public class AuthControllerTest {
   @Mock private AuthenticationManager authenticationManager;
   @Mock private Authentication authentication;
   @Mock private JwtUtil jwtUtil;
+  @Mock private UserService userService;
   @InjectMocks private AuthController authController;
   private LoginRequest loginRequest = new LoginRequest(username, password);
 
@@ -55,7 +61,7 @@ public class AuthControllerTest {
   void loginNullRequest() {
     ResponseEntity<ApiResponse> responseEntity = authController.login(null);
     assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
-    assertEquals(new MessageResponse("Invalid request"), responseEntity.getBody());
+    assertEquals(new ErrorResponse("Invalid request"), responseEntity.getBody());
   }
 
   @Test
@@ -63,7 +69,7 @@ public class AuthControllerTest {
     loginRequest = new LoginRequest(null, password);
     ResponseEntity<ApiResponse> responseEntity = authController.login(loginRequest);
     assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
-    assertEquals(new MessageResponse("Invalid request"), responseEntity.getBody());
+    assertEquals(new ErrorResponse("Invalid request"), responseEntity.getBody());
   }
 
   @Test
@@ -71,7 +77,7 @@ public class AuthControllerTest {
     loginRequest = new LoginRequest(username, null);
     ResponseEntity<ApiResponse> responseEntity = authController.login(loginRequest);
     assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
-    assertEquals(new MessageResponse("Invalid request"), responseEntity.getBody());
+    assertEquals(new ErrorResponse("Invalid request"), responseEntity.getBody());
   }
 
   @Test
@@ -83,6 +89,35 @@ public class AuthControllerTest {
     when(authentication.getPrincipal()).thenReturn(null);
     ResponseEntity<ApiResponse> responseEntity = authController.login(loginRequest);
     assertEquals(HttpStatus.UNAUTHORIZED, responseEntity.getStatusCode());
-    assertEquals(new MessageResponse("Invalid username or password"), responseEntity.getBody());
+    assertEquals(new ErrorResponse("Invalid username or password"), responseEntity.getBody());
+  }
+
+  @Test
+  void meNoUserFound() {
+    String authorization = UUID.randomUUID().toString();
+    when(userService.findUserByAuthorization(authorization)).thenReturn(Optional.empty());
+
+    ResponseEntity<ApiResponse> responseEntity = authController.me(authorization);
+    assertEquals(HttpStatus.UNAUTHORIZED, responseEntity.getStatusCode());
+    assertEquals(new ErrorResponse("Missing or invalid token"), responseEntity.getBody());
+  }
+
+  @Test
+  void meUserFound() {
+    User user =
+        User.builder()
+            .userId(UUID.randomUUID())
+            .admin(Boolean.FALSE)
+            .createAt(Instant.now())
+            .build();
+
+    String authorization = UUID.randomUUID().toString();
+    when(userService.findUserByAuthorization(authorization)).thenReturn(Optional.of(user));
+
+    ResponseEntity<ApiResponse> responseEntity = authController.me(authorization);
+    assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    assertEquals(
+        new UserResponse(user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()),
+        responseEntity.getBody());
   }
 }

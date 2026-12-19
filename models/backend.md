@@ -2,7 +2,7 @@
 
 All requests to non-public endpoints include: `Authorization: Bearer <token>`.
 
-The JWT should contain at least the `user_id` and role (`ADMIN` or `USER`).
+The JWT should contain at least the `user_name` and role (`ADMIN` or `USER`).
 
 Use ISO 8601 strings for `datetime` values.
 
@@ -45,8 +45,7 @@ etc.
 
 | Method | Path | Purpose | Request | Successful response | Possible errors |
 |---|---|---|---|---|---|
-| GET | `/api/auth/me` | Get the current authenticated user | - | `200 OK`: `{ userId: text, isAdmin: boolean, createdAt: datetime }` | `401` missing or invalid token |
-| POST | `/api/auth/logout` | Log out the current user (JWT in header; no body) | - | `204 No Content` | `401` missing or invalid token |
+| GET | `/api/auth/me` | Get the current authenticated user | - | `200 OK`: `{ userId: text, username: text, isAdmin: boolean, createdAt: datetime }` | `401` missing or invalid token |
 
 ## Admin/User endpoints
 
@@ -60,13 +59,13 @@ etc.
 
 | Method | Path | Purpose | Request | Successful response | Possible errors |
 |---|---|---|---|---|---|
-| GET | `/api/admin/users` | Get a list of all users | - | `200 OK`: `[{ userId: text, isAdmin: boolean, createdAt: datetime }]` | `401` missing or invalid token; `403` not an admin |
-| GET | `/api/admin/users/{userId}` | Get one user by id | `userId` in the path | `200 OK`: `{ userId: text, isAdmin: boolean, createdAt: datetime }` | `401` missing or invalid token; `403` not an admin; `404` user not found |
-| POST | `/api/admin/users` | Create a new user | `{ userId: text, temporaryPassword: text }` | `201 Created`: `{ userId: text, isAdmin: boolean, createdAt: datetime }` | `400` malformed body or invalid values; `401` missing or invalid token; `403` not an admin; `409` user ID already exists |
-| DELETE | `/api/admin/users/{userId}` | Delete a user | `userId` in the path | `204 No Content` | `401` missing or invalid token; `403` not an admin; `404` user not found |
-| PUT | `/api/admin/users/{userId}/password` | Change a user's password | `{ newPassword: text }`; `userId` in the path | `204 No Content` | `400` malformed body or invalid password; `401` missing or invalid token; `403` not an admin; `404` user not found |
+| GET | `/api/users` | Get a list of all users | - | `200 OK`: `{ users: [{ userId: text, username: text, isAdmin: boolean, createdAt: datetime }] }` | `401` missing or invalid token; `403` not an admin |
+| GET | `/api/users/{userId}` | Get one user by id | `userId` in the path | `200 OK`: `{ userId: text, username: text, isAdmin: boolean, createdAt: datetime }` | `400` malformed body or invalid UUID; `401` missing or invalid token; `403` not an admin; `404` user not found |
+| POST | `/api/users` | Create a new user | `{ username: text, temporaryPassword: text }` | `201 Created`: `{ userId: text, username: text, isAdmin: boolean, createdAt: datetime }` | `400` malformed body or invalid values; `401` missing or invalid token; `403` not an admin; `409` user ID already exists |
+| DELETE | `/api/users/{userId}` | Delete a user | `userId` in the path | `204 No Content` | `401` missing or invalid token; `403` not an admin; `404` user not found |
+| PUT | `/api/users/{userId}/password` | Change a user's password | `{ newPassword: text }`; `userId` in the path | `204 No Content` | `400` malformed body or invalid password; `401` missing or invalid token; `403` not an admin; `404` user not found |
 | POST | `/api/admin/materials` | Create a material | `{ materialId: text, materialType: text, displayName: text, content: text }` | `201 Created`: `{ materialId: text, materialType: text, displayName: text, content: text, createdAt: datetime }` | `400` malformed body or invalid material fields/content; `401` missing or invalid token; `403` not an admin; `409` material ID already exists |
 | PUT | `/api/admin/materials/{materialId}` | Update a material | `{ materialType: text, displayName: text, content: text }`; `materialId` in the path | `200 OK`: `{ materialId: text, materialType: text, displayName: text, content: text, createdAt: datetime }` | `400` malformed body or invalid material fields/content; `401` missing or invalid token; `403` not an admin; `404` material not found |
 | DELETE | `/api/admin/materials/{materialId}` | Delete a material | `materialId` in the path | `204 No Content` | `401` missing or invalid token; `403` not an admin; `404` material not found |
-| GET | `/api/admin/materials/{materialId}/access` | Read material access grants | `materialId` in the path | `200 OK`: `[{ userId: text, isAdmin: boolean, createdAt: datetime }]` | `401` missing or invalid token; `403` not an admin; `404` material not found |
+| GET | `/api/admin/materials/{materialId}/access` | Read material access grants | `materialId` in the path | `200 OK`: `[{ userId: text, username: text, isAdmin: boolean, createdAt: datetime }]` | `401` missing or invalid token; `403` not an admin; `404` material not found |
 | PUT | `/api/admin/materials/{materialId}/access` | Set material access | `{ userIds: [text] }`; `materialId` in the path | `204 No Content` | `400` malformed body or invalid/nonexistent user IDs; `401` missing or invalid token; `403` not an admin; `404` material not found |

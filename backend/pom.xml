@@ -312,6 +312,7 @@
                 <version>4.10.5.0</version>
                 <configuration>
                     <failOnError>false</failOnError>
+                    <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
                 </configuration>
                 <executions>
                     <execution>

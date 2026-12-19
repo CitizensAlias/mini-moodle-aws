@@ -44,6 +44,10 @@ public final class JwtUtil {
         .compact();
   }
 
+  public String extractToken(String authorization) {
+    return authorization.startsWith("Bearer ") ? authorization.substring(7) : authorization;
+  }
+
   /**
    * Extracts the username from the subject of the Jwt token.
    *

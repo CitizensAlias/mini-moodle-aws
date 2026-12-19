@@ -1,12 +1,12 @@
 package com.example.mini.moodle.aws.user;
 
+import com.example.mini.moodle.aws.jwt.JwtUtil;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -15,14 +15,11 @@ import org.springframework.util.ObjectUtils;
 public class UserService {
 
   private final UserRepository userRepository;
+  private final JwtUtil jwtUtil;
 
-  @SuppressFBWarnings(
-      value = "EI_EXPOSE_REP2",
-      justification =
-          "Intentional reference to a Spring-managed collaborator; "
-              + "the container owns and manages this bean.")
-  public UserService(UserRepository userRepository) {
+  public UserService(UserRepository userRepository, JwtUtil jwtUtil) {
     this.userRepository = userRepository;
+    this.jwtUtil = jwtUtil;
   }
 
   /**
@@ -49,7 +46,11 @@ public class UserService {
       user.setCreateAt(Instant.now());
     }
 
-    userRepository.save(user);
+    if (ObjectUtils.isEmpty(user.getUserId())) {
+      userRepository.save(user);
+    } else {
+      userRepository.update(user);
+    }
   }
 
   /**
@@ -117,5 +118,21 @@ public class UserService {
   /** Deletes all users. */
   public void deleteAll() {
     userRepository.deleteAll();
+  }
+
+  /**
+   * Finds a user associated with the specified authorization value.
+   *
+   * @param authorization the authorization value used to identify the user
+   * @return an {@link Optional} containing the user if found, or {@link Optional#empty()} if no
+   *     matching user exists
+   */
+  public Optional<User> findUserByAuthorization(String authorization) {
+    if (ObjectUtils.isEmpty(authorization)) {
+      return Optional.empty();
+    }
+
+    String token = jwtUtil.extractToken(authorization);
+    return findByUsername(jwtUtil.extractUsername(token));
   }
 }
