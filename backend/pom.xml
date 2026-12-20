@@ -327,10 +327,19 @@
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>
+<<<<<<< Updated upstream
                 <version>5.9.0.7382</version>
             </plugin>
 
             <!-- Mutation testing -->
+=======
+<<<<<<< Updated upstream
+=======
+                <version>5.9.0.7382</version>
+            </plugin>
+
+            <!-- Mutation testing: mvn test-compile org.pitest:pitest-maven:mutationCoverage -->
+>>>>>>> Stashed changes
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
@@ -351,6 +360,10 @@
                         <param>XML</param>
                     </outputFormats>
                 </configuration>
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
             </plugin>
         </plugins>
     </build>
