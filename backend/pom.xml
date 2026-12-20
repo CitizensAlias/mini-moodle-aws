@@ -330,7 +330,7 @@
                 <version>5.9.0.7382</version>
             </plugin>
 
-            <!-- Mutation testing -->
+            <!-- Mutation testing: mvn test-compile org.pitest:pitest-maven:mutationCoverage -->
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
