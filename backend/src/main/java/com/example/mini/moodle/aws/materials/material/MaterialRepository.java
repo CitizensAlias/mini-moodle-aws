@@ -44,7 +44,8 @@ public class MaterialRepository {
    */
   public UUID save(Material material) {
     return jdbcTemplate.queryForObject(
-        "INSERT INTO materials (type, display_name, description, created_at) VALUES (?, ?, ?, ?) RETURNING material_id",
+        "INSERT INTO materials (type, display_name, description, created_at) "
+            + "VALUES (?, ?, ?, ?) RETURNING material_id",
         (rs, unused) -> rs.getObject(MATERIAL_ID, UUID.class),
         material.getType().name(),
         material.getDisplayName(),

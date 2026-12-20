@@ -45,7 +45,7 @@ public class UserMaterialAccessService {
   /**
    * Finds all user material access records associated with the specified material.
    *
-   * @param userId the ID of the material
+   * @param materialId the ID of the material
    * @return the user's material access records
    */
   public List<UserMaterialAccess> findByMaterialId(UUID materialId) {

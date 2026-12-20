@@ -47,6 +47,13 @@ public class MaterialController {
   private final UserMaterialAccessService userMaterialAccessService;
   private final UserService userService;
 
+  /**
+   * Constructs a {@code MaterialController} with the required services.
+   *
+   * @param materialService service for managing materials
+   * @param userMaterialAccessService service for managing user access to materials
+   * @param userService service for managing user-related operations
+   */
   public MaterialController(
       MaterialService materialService,
       UserMaterialAccessService userMaterialAccessService,

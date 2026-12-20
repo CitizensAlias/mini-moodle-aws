@@ -34,7 +34,8 @@ public class UserRepository {
    */
   public UUID save(User user) {
     return jdbcTemplate.queryForObject(
-        "INSERT INTO users (user_name, password_hash, is_admin, created_at) VALUES (?, ?, ?, ?) RETURNING user_id",
+        "INSERT INTO users (user_name, password_hash, is_admin, created_at)"
+            + " VALUES (?, ?, ?, ?) RETURNING user_id",
         (rs, unused) -> rs.getObject(USER_ID, UUID.class),
         user.getUsername(),
         user.getPassword(),
