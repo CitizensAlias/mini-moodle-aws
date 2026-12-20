@@ -7,9 +7,9 @@ import com.example.mini.moodle.aws.dto.ApiResponse;
 import com.example.mini.moodle.aws.dto.ErrorResponse;
 import com.example.mini.moodle.aws.jwt.dto.request.LoginRequest;
 import com.example.mini.moodle.aws.jwt.dto.response.TokenResponse;
-import com.example.mini.moodle.aws.jwt.dto.response.UserResponse;
-import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.models.User;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Optional;
@@ -108,7 +108,7 @@ public class AuthControllerTest {
         User.builder()
             .userId(UUID.randomUUID())
             .admin(Boolean.FALSE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     String authorization = UUID.randomUUID().toString();
@@ -117,7 +117,8 @@ public class AuthControllerTest {
     ResponseEntity<ApiResponse> responseEntity = authController.me(authorization);
     assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     assertEquals(
-        new UserResponse(user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreateAt()),
+        new UserResponse(
+            user.getUserId(), user.getUsername(), user.getAdmin(), user.getCreatedAt()),
         responseEntity.getBody());
   }
 }

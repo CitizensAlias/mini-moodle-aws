@@ -3,8 +3,8 @@ package com.example.mini.moodle.aws;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.models.User;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ public class AdminBootstrapTest {
             .username("")
             .password("test")
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     when(userService.findAll()).thenReturn(List.of(testUser));

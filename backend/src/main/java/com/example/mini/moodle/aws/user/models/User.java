@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.user;
+package com.example.mini.moodle.aws.user.models;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,5 +13,5 @@ public class User {
   private String username;
   private String password;
   private Boolean admin;
-  private Instant createAt;
+  private Instant createdAt;
 }

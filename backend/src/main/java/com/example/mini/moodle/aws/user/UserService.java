@@ -1,6 +1,7 @@
 package com.example.mini.moodle.aws.user;
 
 import com.example.mini.moodle.aws.jwt.JwtUtil;
+import com.example.mini.moodle.aws.user.models.User;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.List;
@@ -26,8 +27,9 @@ public class UserService {
    * Saves the specified user.
    *
    * @param user the user to save
+   * @return the UUID of the saved user
    */
-  public void save(User user) {
+  public UUID save(User user) {
     Objects.requireNonNull(user, "User can not be null");
 
     if (ObjectUtils.isEmpty(user.getUsername())) {
@@ -42,14 +44,15 @@ public class UserService {
       user.setAdmin(Boolean.FALSE);
     }
 
-    if (user.getCreateAt() == null) {
-      user.setCreateAt(Instant.now());
+    if (user.getCreatedAt() == null) {
+      user.setCreatedAt(Instant.now());
     }
 
     if (ObjectUtils.isEmpty(user.getUserId())) {
-      userRepository.save(user);
+      return userRepository.save(user);
     } else {
       userRepository.update(user);
+      return user.getUserId();
     }
   }
 
@@ -73,19 +76,12 @@ public class UserService {
    * @param userId the ID of the user to find
    * @return an {@link Optional} containing the user if one is found, or empty otherwise
    */
-  public Optional<User> findByUserId(String userId) {
+  public Optional<User> findByUserId(UUID userId) {
     if (ObjectUtils.isEmpty(userId)) {
       return Optional.empty();
     }
 
-    UUID uuid;
-    try {
-      uuid = UUID.fromString(userId);
-    } catch (IllegalArgumentException unused) {
-      return Optional.empty();
-    }
-
-    return userRepository.findByUserId(uuid);
+    return userRepository.findByUserId(userId);
   }
 
   /**
@@ -107,7 +103,7 @@ public class UserService {
     Objects.requireNonNull(user, "User can not be null");
     Objects.requireNonNull(user.getUserId(), "User can not be null");
 
-    if (findByUserId(user.getUserId().toString()).isEmpty()) {
+    if (findByUserId(user.getUserId()).isEmpty()) {
       return false;
     }
 

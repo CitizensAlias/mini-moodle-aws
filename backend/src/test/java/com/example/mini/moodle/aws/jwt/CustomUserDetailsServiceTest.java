@@ -6,8 +6,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.mini.moodle.aws.config.PasswordConfig;
-import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserRepository;
+import com.example.mini.moodle.aws.user.models.User;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Optional;
@@ -40,7 +40,7 @@ public class CustomUserDetailsServiceTest {
             .username(username)
             .password(hashPassword)
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     testUserDetails =

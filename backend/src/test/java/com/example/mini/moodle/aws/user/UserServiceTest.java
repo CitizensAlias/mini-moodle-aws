@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.mini.moodle.aws.jwt.JwtUtil;
+import com.example.mini.moodle.aws.user.models.User;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.Optional;
@@ -36,18 +37,18 @@ public class UserServiceTest {
     testUser =
         User.builder()
             .username("")
-            .password("test")
+            .password(UUID.randomUUID().toString())
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
 
     savedUser =
         User.builder()
             .userId(UUID.randomUUID())
             .username("")
-            .password("test")
+            .password(UUID.randomUUID().toString())
             .admin(Boolean.TRUE)
-            .createAt(Instant.now())
+            .createdAt(Instant.now())
             .build();
   }
 
@@ -99,13 +100,13 @@ public class UserServiceTest {
   void saveUserWithNullCreateAt() {
     testUser.setUsername("saveUserWithNullCreateAt");
     testUser.setAdmin(Boolean.FALSE);
-    testUser.setCreateAt(null);
+    testUser.setCreatedAt(null);
 
     userService.save(testUser);
 
     ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
     verify(userRepository).save(captor.capture());
-    assertNotNull(captor.getValue().getCreateAt());
+    assertNotNull(captor.getValue().getCreatedAt());
   }
 
   @Test
@@ -132,9 +133,8 @@ public class UserServiceTest {
     testUser.setUsername("saveUserByUserId");
     testUser.setUserId(UUID.randomUUID());
 
-    when(userService.findByUserId(String.valueOf(testUser.getUserId())))
-        .thenReturn(Optional.ofNullable(testUser));
-    assertThat(userService.findByUserId(String.valueOf(testUser.getUserId()))).isPresent();
+    when(userService.findByUserId(testUser.getUserId())).thenReturn(Optional.ofNullable(testUser));
+    assertThat(userService.findByUserId(testUser.getUserId())).isPresent();
     verify(userRepository).findByUserId(testUser.getUserId());
   }
 
@@ -149,18 +149,8 @@ public class UserServiceTest {
   }
 
   @Test
-  void findsEmptyByEmptyUserId() {
-    assertEquals(Optional.empty(), userService.findByUserId(""));
-  }
-
-  @Test
-  void findsEmptyForNotUUIDUserId() {
-    assertThat(userService.findByUserId("unknown")).isEmpty();
-  }
-
-  @Test
   void findsEmptyForUnknownUserId() {
-    assertThat(userService.findByUserId(UUID.randomUUID().toString())).isEmpty();
+    assertThat(userService.findByUserId(UUID.randomUUID())).isEmpty();
   }
 
   @Test
@@ -172,8 +162,7 @@ public class UserServiceTest {
   @Test
   void deleteUserById() {
     testUser.setUserId(UUID.randomUUID());
-    when(userService.findByUserId(testUser.getUserId().toString()))
-        .thenReturn(Optional.ofNullable(testUser));
+    when(userService.findByUserId(testUser.getUserId())).thenReturn(Optional.ofNullable(testUser));
     assertThat(userService.delete(testUser)).isTrue();
     verify(userRepository).delete(testUser);
   }
