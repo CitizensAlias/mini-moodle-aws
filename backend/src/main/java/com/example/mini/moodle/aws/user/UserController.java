@@ -6,6 +6,7 @@ import com.example.mini.moodle.aws.jwt.dto.request.PasswordChangeRequest;
 import com.example.mini.moodle.aws.user.dto.request.UserCreateRequest;
 import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
 import com.example.mini.moodle.aws.user.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.models.User;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -94,7 +95,7 @@ public class UserController {
       return ResponseEntity.badRequest().body(new ErrorResponse("Malformed body or invalid UUID"));
     }
 
-    Optional<User> userOptional = userService.findByUserId(userId.toString());
+    Optional<User> userOptional = userService.findByUserId(userId);
     if (userOptional.isEmpty()) {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("User not found"));
     }
@@ -159,7 +160,7 @@ public class UserController {
       return ResponseEntity.badRequest().body(new ErrorResponse("Malformed body or invalid UUID"));
     }
 
-    Optional<User> userOptional = userService.findByUserId(userId.toString());
+    Optional<User> userOptional = userService.findByUserId(userId);
     if (userOptional.isEmpty()) {
       return ResponseEntity.badRequest().body(new ErrorResponse("Malformed body or invalid UUID"));
     }
@@ -188,7 +189,7 @@ public class UserController {
           .body(new ErrorResponse("Malformed body or invalid password"));
     }
 
-    Optional<User> userOptional = userService.findByUserId(userId.toString());
+    Optional<User> userOptional = userService.findByUserId(userId);
     if (userOptional.isEmpty()) {
       return ResponseEntity.badRequest().body(new ErrorResponse("Malformed body or invalid UUID"));
     }

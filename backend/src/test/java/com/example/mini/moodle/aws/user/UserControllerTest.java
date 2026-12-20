@@ -10,6 +10,7 @@ import com.example.mini.moodle.aws.jwt.dto.request.PasswordChangeRequest;
 import com.example.mini.moodle.aws.user.dto.request.UserCreateRequest;
 import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
 import com.example.mini.moodle.aws.user.dto.response.UserResponse;
+import com.example.mini.moodle.aws.user.models.User;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -104,7 +105,7 @@ public class UserControllerTest {
 
   @Test
   void failUserNotFound() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.empty());
+    when(userService.findByUserId(userId)).thenReturn(Optional.empty());
     ResponseEntity<ApiResponse> responseEntity = userController.getUser(userId);
     assertEquals(HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
     assertEquals(new ErrorResponse("User not found"), responseEntity.getBody());
@@ -112,7 +113,7 @@ public class UserControllerTest {
 
   @Test
   void successUserFound() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.of(testUser));
+    when(userService.findByUserId(userId)).thenReturn(Optional.of(testUser));
     ResponseEntity<ApiResponse> responseEntity = userController.getUser(userId);
     assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     assertEquals(
@@ -204,7 +205,7 @@ public class UserControllerTest {
 
   @Test
   void failDeleteUserNoUserFound() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.empty());
+    when(userService.findByUserId(userId)).thenReturn(Optional.empty());
     ResponseEntity<ApiResponse> responseEntity = userController.deleteUser(userId);
     assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
     assertEquals(new ErrorResponse("Malformed body or invalid UUID"), responseEntity.getBody());
@@ -212,7 +213,7 @@ public class UserControllerTest {
 
   @Test
   void successDeleteUser() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.of(testUser));
+    when(userService.findByUserId(userId)).thenReturn(Optional.of(testUser));
     ResponseEntity<ApiResponse> responseEntity = userController.deleteUser(userId);
     assertEquals(HttpStatus.NO_CONTENT, responseEntity.getStatusCode());
     verify(userService).delete(testUser);
@@ -243,7 +244,7 @@ public class UserControllerTest {
 
   @Test
   void failUserPasswordNoUserFound() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.empty());
+    when(userService.findByUserId(userId)).thenReturn(Optional.empty());
 
     PasswordChangeRequest passwordChangeRequest = new PasswordChangeRequest(password);
     ResponseEntity<ApiResponse> responseEntity =
@@ -254,7 +255,7 @@ public class UserControllerTest {
 
   @Test
   void successUserPassword() {
-    when(userService.findByUserId(userId.toString())).thenReturn(Optional.of(testUser));
+    when(userService.findByUserId(userId)).thenReturn(Optional.of(testUser));
     when(passwordEncoder.encode(password)).thenReturn(password);
 
     PasswordChangeRequest passwordChangeRequest = new PasswordChangeRequest(password);

@@ -7,9 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.example.mini.moodle.aws.materials.MaterialType;
+import com.example.mini.moodle.aws.materials.models.ImageMaterial;
+import com.example.mini.moodle.aws.materials.models.Material;
+import com.example.mini.moodle.aws.materials.models.MaterialType;
+import com.example.mini.moodle.aws.materials.models.TextMaterial;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,11 +32,15 @@ public class MaterialServiceTest {
   private final String displayName = UUID.randomUUID().toString();
   private final String description = UUID.randomUUID().toString();
   private final Instant createdAt = Instant.now();
+  private final String content = UUID.randomUUID().toString();
+  private final String s3ObjectKey = UUID.randomUUID().toString();
 
   @Mock private MaterialRepository materialRepository;
   @InjectMocks private MaterialService materialService;
 
   private Material testMaterial;
+  private TextMaterial testTextMaterial;
+  private ImageMaterial testImageMaterial;
 
   @BeforeEach
   void setup() {
@@ -43,6 +51,26 @@ public class MaterialServiceTest {
             .displayName(displayName)
             .description(description)
             .createdAt(createdAt)
+            .build();
+
+    testTextMaterial =
+        TextMaterial.builder()
+            .materialId(materialId)
+            .type(MaterialType.TEXT)
+            .displayName(displayName)
+            .description(description)
+            .createdAt(createdAt)
+            .content(content)
+            .build();
+
+    testImageMaterial =
+        ImageMaterial.builder()
+            .materialId(materialId)
+            .type(MaterialType.IMAGE)
+            .displayName(displayName)
+            .description(description)
+            .createdAt(createdAt)
+            .s3ObjectKey(s3ObjectKey)
             .build();
   }
 
@@ -57,6 +85,32 @@ public class MaterialServiceTest {
   void updateMaterial() {
     materialService.save(testMaterial);
     verify(materialRepository).update(testMaterial);
+  }
+
+  @Test
+  void saveText() {
+    testTextMaterial.setMaterialId(null);
+    materialService.saveText(testTextMaterial);
+    verify(materialRepository).saveText(testTextMaterial);
+  }
+
+  @Test
+  void updateText() {
+    materialService.saveText(testTextMaterial);
+    verify(materialRepository).updateText(testTextMaterial);
+  }
+
+  @Test
+  void saveImage() {
+    testImageMaterial.setMaterialId(null);
+    materialService.saveImage(testImageMaterial);
+    verify(materialRepository).saveImage(testImageMaterial);
+  }
+
+  @Test
+  void updateImage() {
+    materialService.saveImage(testImageMaterial);
+    verify(materialRepository).updateImage(testImageMaterial);
   }
 
   @Test
@@ -104,6 +158,18 @@ public class MaterialServiceTest {
   @Test
   void findsEmptyByNullMaterialId() {
     assertEquals(Optional.empty(), materialService.findByMaterialId(null));
+  }
+
+  @Test
+  void findTextMaterialsByMaterials() {
+    materialService.findTextMaterialsByMaterials(List.of(testMaterial));
+    verify(materialRepository).findTextMaterialsByMaterials(List.of(testMaterial));
+  }
+
+  @Test
+  void findImageMaterialsByMaterials() {
+    materialService.findImageMaterialsByMaterials(List.of(testMaterial));
+    verify(materialRepository).findImageMaterialsByMaterials(List.of(testMaterial));
   }
 
   @Test

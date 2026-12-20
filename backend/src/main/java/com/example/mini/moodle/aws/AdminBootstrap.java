@@ -1,7 +1,7 @@
 package com.example.mini.moodle.aws;
 
-import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.models.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

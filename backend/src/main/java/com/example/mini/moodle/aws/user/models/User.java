@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.user;
+package com.example.mini.moodle.aws.user.models;
 
 import java.time.Instant;
 import java.util.UUID;

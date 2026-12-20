@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.user;
+package com.example.mini.moodle.aws.materials.access;
 
 import java.util.UUID;
 import lombok.Builder;

@@ -1,14 +1,15 @@
-package com.example.mini.moodle.aws.materials;
+package com.example.mini.moodle.aws.materials.models;
 
-import com.example.mini.moodle.aws.materials.material.Material;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.SuperBuilder;
 
 /** Represents a text material. */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder
+@NoArgsConstructor
 public class TextMaterial extends Material {
 
   private String content;

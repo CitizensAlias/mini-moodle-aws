@@ -1,6 +1,5 @@
-package com.example.mini.moodle.aws.materials.material;
+package com.example.mini.moodle.aws.materials.models;
 
-import com.example.mini.moodle.aws.materials.MaterialType;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.Data;

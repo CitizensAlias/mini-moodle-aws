@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.materials;
+package com.example.mini.moodle.aws.materials.models;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

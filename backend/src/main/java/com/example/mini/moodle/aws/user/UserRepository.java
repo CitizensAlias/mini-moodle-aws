@@ -1,5 +1,6 @@
 package com.example.mini.moodle.aws.user;
 
+import com.example.mini.moodle.aws.user.models.User;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -29,10 +30,12 @@ public class UserRepository {
    * Saves the specified user.
    *
    * @param user the user to save
+   * @return the UUID of the saved user
    */
-  public void save(User user) {
-    jdbcTemplate.update(
-        "INSERT INTO users (user_name, password_hash, is_admin, created_at) VALUES (?, ?, ?, ?)",
+  public UUID save(User user) {
+    return jdbcTemplate.queryForObject(
+        "INSERT INTO users (user_name, password_hash, is_admin, created_at) VALUES (?, ?, ?, ?) RETURNING user_id",
+        (rs, unused) -> rs.getObject(USER_ID, UUID.class),
         user.getUsername(),
         user.getPassword(),
         user.getAdmin(),

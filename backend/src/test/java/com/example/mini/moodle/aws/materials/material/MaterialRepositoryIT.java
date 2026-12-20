@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.example.mini.moodle.aws.materials.MaterialType;
+import com.example.mini.moodle.aws.materials.models.ImageMaterial;
+import com.example.mini.moodle.aws.materials.models.Material;
+import com.example.mini.moodle.aws.materials.models.MaterialType;
+import com.example.mini.moodle.aws.materials.models.TextMaterial;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.assertj.core.api.Assertions;
@@ -36,10 +40,14 @@ public class MaterialRepositoryIT {
   private final String displayName = UUID.randomUUID().toString();
   private final String description = UUID.randomUUID().toString();
   private final Instant createdAt = Instant.now();
+  private final String content = UUID.randomUUID().toString();
+  private final String s3ObjectKey = UUID.randomUUID().toString();
   @Autowired JdbcTemplate jdbcTemplate;
 
   private MaterialRepository materialRepository;
   private Material testMaterial;
+  private TextMaterial testTextMaterial;
+  private ImageMaterial testImageMaterial;
 
   @BeforeEach
   void setup() {
@@ -50,6 +58,24 @@ public class MaterialRepositoryIT {
             .displayName(displayName)
             .description(description)
             .createdAt(createdAt)
+            .build();
+
+    testTextMaterial =
+        TextMaterial.builder()
+            .type(MaterialType.TEXT)
+            .displayName(displayName)
+            .description(description)
+            .createdAt(createdAt)
+            .content(content)
+            .build();
+
+    testImageMaterial =
+        ImageMaterial.builder()
+            .type(MaterialType.IMAGE)
+            .displayName(displayName)
+            .description(description)
+            .createdAt(createdAt)
+            .s3ObjectKey(s3ObjectKey)
             .build();
   }
 
@@ -86,10 +112,68 @@ public class MaterialRepositoryIT {
   }
 
   @Test
-  void rejectsToSaveUserWithNoDisplayName() {
+  void rejectsToSaveMaterialWithNoDisplayName() {
     testMaterial.setDisplayName(null);
     assertThatThrownBy(() -> materialRepository.save(testMaterial))
         .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void saveTextAndFind() {
+    UUID id = materialRepository.saveText(testTextMaterial);
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isPresent();
+    Assertions.assertThat(materialRepository.findTextMaterialsByMaterials(List.of(material.get())))
+        .isNotEmpty();
+  }
+
+  @Test
+  void updateTextAndFind() {
+    UUID id = materialRepository.saveText(testTextMaterial);
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isPresent();
+
+    List<TextMaterial> textMaterials =
+        materialRepository.findTextMaterialsByMaterials(List.of(material.get()));
+    Assertions.assertThat(textMaterials).isNotEmpty();
+    TextMaterial textMaterial = textMaterials.getFirst();
+    String newContent = UUID.randomUUID().toString();
+    textMaterial.setContent(newContent);
+    materialRepository.updateText(textMaterial);
+
+    textMaterials = materialRepository.findTextMaterialsByMaterials(List.of(material.get()));
+    Assertions.assertThat(textMaterials).isNotEmpty();
+    textMaterial = textMaterials.getFirst();
+    assertEquals(newContent, textMaterial.getContent());
+  }
+
+  @Test
+  void saveImageAndFind() {
+    UUID id = materialRepository.saveImage(testImageMaterial);
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isPresent();
+    Assertions.assertThat(materialRepository.findImageMaterialsByMaterials(List.of(material.get())))
+        .isNotEmpty();
+  }
+
+  @Test
+  void updateImageAndFind() {
+    UUID id = materialRepository.saveImage(testImageMaterial);
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isPresent();
+
+    List<ImageMaterial> imageMaterials =
+        materialRepository.findImageMaterialsByMaterials(List.of(material.get()));
+    Assertions.assertThat(imageMaterials).isNotEmpty();
+    ImageMaterial imageMaterial = imageMaterials.getFirst();
+    String newS3ObjectKey = UUID.randomUUID().toString();
+    imageMaterial.setS3ObjectKey(newS3ObjectKey);
+    materialRepository.updateImage(imageMaterial);
+
+    imageMaterials = materialRepository.findImageMaterialsByMaterials(List.of(material.get()));
+    Assertions.assertThat(imageMaterials).isNotEmpty();
+    imageMaterial = imageMaterials.getFirst();
+    assertEquals(newS3ObjectKey, imageMaterial.getS3ObjectKey());
   }
 
   @Test
@@ -112,13 +196,23 @@ public class MaterialRepositoryIT {
   }
 
   @Test
-  void deleteMaterialById() {
-    UUID id = materialRepository.save(testMaterial);
+  void deleteTextMaterialById() {
+    UUID id = materialRepository.saveText(testTextMaterial);
     Optional<Material> foundByMaterialId = materialRepository.findByMaterialId(id);
     Assertions.assertThat(foundByMaterialId).isPresent();
     materialRepository.delete(foundByMaterialId.get());
-    Optional<Material> notFoundUserByUsername = materialRepository.findByMaterialId(id);
-    Assertions.assertThat(notFoundUserByUsername).isEmpty();
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isEmpty();
+  }
+
+  @Test
+  void deleteImageMaterialById() {
+    UUID id = materialRepository.saveImage(testImageMaterial);
+    Optional<Material> foundByMaterialId = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(foundByMaterialId).isPresent();
+    materialRepository.delete(foundByMaterialId.get());
+    Optional<Material> material = materialRepository.findByMaterialId(id);
+    Assertions.assertThat(material).isEmpty();
   }
 
   @Test

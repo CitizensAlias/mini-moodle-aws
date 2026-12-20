@@ -1,5 +1,8 @@
 package com.example.mini.moodle.aws.materials.material;
 
+import com.example.mini.moodle.aws.materials.models.ImageMaterial;
+import com.example.mini.moodle.aws.materials.models.Material;
+import com.example.mini.moodle.aws.materials.models.TextMaterial;
 import jakarta.validation.ValidationException;
 import java.time.Instant;
 import java.util.List;
@@ -26,25 +29,47 @@ public class MaterialService {
    * @return the UUID of the saved material
    */
   public UUID save(Material material) {
-    Objects.requireNonNull(material, "Material can not be null");
-
-    if (ObjectUtils.isEmpty(material.getDisplayName())) {
-      throw new ValidationException("Material must have a display name");
-    }
-
-    if (ObjectUtils.isEmpty(material.getType())) {
-      throw new ValidationException("Material must have a type");
-    }
-
-    if (material.getCreatedAt() == null) {
-      material.setCreatedAt(Instant.now());
-    }
+    validateMaterial(material);
 
     if (ObjectUtils.isEmpty(material.getMaterialId())) {
       return materialRepository.save(material);
     } else {
       materialRepository.update(material);
       return material.getMaterialId();
+    }
+  }
+
+  /**
+   * Saves the specified text material.
+   *
+   * @param textMaterial the text material to save
+   * @return the UUID of the saved text material
+   */
+  public UUID saveText(TextMaterial textMaterial) {
+    validateMaterial(textMaterial);
+
+    if (ObjectUtils.isEmpty(textMaterial.getMaterialId())) {
+      return materialRepository.saveText(textMaterial);
+    } else {
+      materialRepository.updateText(textMaterial);
+      return textMaterial.getMaterialId();
+    }
+  }
+
+  /**
+   * Saves the specified text material.
+   *
+   * @param imageMaterial the image material to save
+   * @return the UUID of the saved image material
+   */
+  public UUID saveImage(ImageMaterial imageMaterial) {
+    validateMaterial(imageMaterial);
+
+    if (ObjectUtils.isEmpty(imageMaterial.getMaterialId())) {
+      return materialRepository.saveImage(imageMaterial);
+    } else {
+      materialRepository.updateImage(imageMaterial);
+      return imageMaterial.getMaterialId();
     }
   }
 
@@ -59,6 +84,26 @@ public class MaterialService {
       return Optional.empty();
     }
     return materialRepository.findByMaterialId(materialId);
+  }
+
+  /**
+   * Finds and returns all text materials associated with the given materials.
+   *
+   * @param materials the list of materials to search for
+   * @return a list of matching text materials
+   */
+  public List<TextMaterial> findTextMaterialsByMaterials(List<Material> materials) {
+    return materialRepository.findTextMaterialsByMaterials(materials);
+  }
+
+  /**
+   * Finds and returns all image materials associated with the given materials.
+   *
+   * @param materials the list of materials to search for
+   * @return a list of matching image materials
+   */
+  public List<ImageMaterial> findImageMaterialsByMaterials(List<Material> materials) {
+    return materialRepository.findImageMaterialsByMaterials(materials);
   }
 
   /**
@@ -91,5 +136,28 @@ public class MaterialService {
   /** Deletes all materials. */
   public void deleteAll() {
     materialRepository.deleteAll();
+  }
+
+  /**
+   * Validates the supplied material and its required attributes.
+   *
+   * @param material the material to validate
+   * @throws NullPointerException if {@code material} or any required attribute is {@code null}
+   * @throws IllegalArgumentException if the material or any of its attributes is invalid
+   */
+  private void validateMaterial(Material material) {
+    Objects.requireNonNull(material, "Material can not be null");
+
+    if (ObjectUtils.isEmpty(material.getDisplayName())) {
+      throw new ValidationException("Material must have a display name");
+    }
+
+    if (ObjectUtils.isEmpty(material.getType())) {
+      throw new ValidationException("Material must have a type");
+    }
+
+    if (material.getCreatedAt() == null) {
+      material.setCreatedAt(Instant.now());
+    }
   }
 }

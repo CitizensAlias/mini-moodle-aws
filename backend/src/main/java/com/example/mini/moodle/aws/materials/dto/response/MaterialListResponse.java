@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.materials.material.dto.response;
+package com.example.mini.moodle.aws.materials.dto.response;
 
 import com.example.mini.moodle.aws.dto.ApiResponse;
 import java.util.List;

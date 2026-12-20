@@ -1,7 +1,7 @@
 package com.example.mini.moodle.aws.jwt;
 
-import com.example.mini.moodle.aws.user.User;
 import com.example.mini.moodle.aws.user.UserRepository;
+import com.example.mini.moodle.aws.user.models.User;
 import java.util.List;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
