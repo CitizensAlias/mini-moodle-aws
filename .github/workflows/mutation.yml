@@ -1,5 +1,12 @@
 name: Mutation Testing
 
+env:
+  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+  JWT_SECRET: ${{ secrets.JWT_SECRET }}
+  ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+  JWT_EXPIRATION: ${{ secrets.JWT_EXPIRATION }}
+
 on:
   schedule:
     - cron: "0 0 * * *"
