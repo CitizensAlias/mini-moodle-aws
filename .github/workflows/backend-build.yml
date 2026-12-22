@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - 'docker/**'
   workflow_dispatch:
 
 jobs:
@@ -32,9 +33,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build with Maven
-        run: mvn -B package --file pom.xml
-
       - name: Build and SonarQube Analysis
         run: |
           if [ -z "$SONAR_TOKEN" ]; then
@@ -49,3 +47,10 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml \
             -Dsonar.java.pmd.reportPaths=target/pmd.xml
+
+      - name: Build with Maven
+        run: mvn -B clean package -DskipTests --file pom.xml
+
+      - name: Build Docker image
+        run: docker build -f docker/Dockerfile -t backend:latest .
+        working-directory: .
