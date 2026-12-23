@@ -14,18 +14,18 @@ public class UserManager : IUserManager
 
     public async Task<Result<IEnumerable<MaterialDto>>> GetMaterials(CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync("/api/materials", cancellationToken);
+        var response = await _httpClient.GetAsync("/api/materials/me", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError<IEnumerable<MaterialDto>>(response, cancellationToken);
         }
 
-        var materials = await response.Content.ReadFromJsonAsync<IEnumerable<MaterialDto>>(cancellationToken: cancellationToken);
-        if (materials == null)
+        var materialList = await response.Content.ReadFromJsonAsync<MaterialListResponse>(cancellationToken: cancellationToken);
+        if (materialList?.Materials == null)
         {
             return Result<IEnumerable<MaterialDto>>.Failure(ResultError.ServerError, "Failed to retrieve materials.");
         }
-        return Result<IEnumerable<MaterialDto>>.Success(materials);
+        return Result<IEnumerable<MaterialDto>>.Success(materialList.Materials);
     }
 
     public async Task<Result<MaterialDto>> GetMaterial(string materialId, CancellationToken cancellationToken = default)
@@ -51,4 +51,6 @@ public class UserManager : IUserManager
         }
         return Result.Success();
     }
+
+    private sealed record MaterialListResponse(IEnumerable<MaterialDto>? Materials);
 }

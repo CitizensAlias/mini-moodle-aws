@@ -14,23 +14,23 @@ public class AdminManager : IAdminManager
 
     public async Task<Result<IEnumerable<UserDto>>> GetUsers(CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync("/api/admin/users", cancellationToken);
+        var response = await _httpClient.GetAsync("/api/users", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
         }
 
-        var users = await response.Content.ReadFromJsonAsync<IEnumerable<UserDto>>(cancellationToken: cancellationToken);
-        if (users == null)
+        var userList = await response.Content.ReadFromJsonAsync<UserListResponse>(cancellationToken: cancellationToken);
+        if (userList?.Users == null)
         {
             return Result<IEnumerable<UserDto>>.Failure(ResultError.ServerError, "Failed to retrieve users.");
         }
-        return Result<IEnumerable<UserDto>>.Success(users);
+        return Result<IEnumerable<UserDto>>.Success(userList.Users);
     }
 
     public async Task<Result<UserDto>> GetUser(string userId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync($"/api/admin/users/{userId}", cancellationToken);
+        var response = await _httpClient.GetAsync($"/api/users/{userId}", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError<UserDto>(response, cancellationToken);
@@ -40,10 +40,10 @@ public class AdminManager : IAdminManager
         return Result<UserDto>.Success(user);
     }
 
-    public async Task<Result<UserDto>> CreateUser(string userId, string temporaryPassword, CancellationToken cancellationToken = default)
+    public async Task<Result<UserDto>> CreateUser(string username, string temporaryPassword, CancellationToken cancellationToken = default)
     {
-        var createUserRequest = new { UserId = userId, TemporaryPassword = temporaryPassword };
-        var response = await _httpClient.PostAsJsonAsync("/api/admin/users", createUserRequest, cancellationToken);
+        var createUserRequest = new { Username = username, TemporaryPassword = temporaryPassword };
+        var response = await _httpClient.PostAsJsonAsync("/api/users", createUserRequest, cancellationToken);
 
         if (response.IsSuccessStatusCode == false)
         {
@@ -56,7 +56,7 @@ public class AdminManager : IAdminManager
 
     public async Task<Result> DeleteUser(string userId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.DeleteAsync($"/api/admin/users/{userId}", cancellationToken);
+        var response = await _httpClient.DeleteAsync($"/api/users/{userId}", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError(response, cancellationToken);
@@ -68,7 +68,7 @@ public class AdminManager : IAdminManager
     public async Task<Result> ChangePassword(string userId, string newPassword, CancellationToken cancellationToken = default)
     {
         var changePasswordRequest = new { NewPassword = newPassword };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/users/{userId}/password", changePasswordRequest, cancellationToken);
+        var response = await _httpClient.PutAsJsonAsync($"/api/users/{userId}/password", changePasswordRequest, cancellationToken);
 
         if (response.IsSuccessStatusCode == false)
         {
@@ -81,7 +81,7 @@ public class AdminManager : IAdminManager
     public async Task<Result<MaterialDto>> CreateMaterial(string materialId, MaterialType materialType, string displayName, string content, CancellationToken cancellationToken = default)
     {
         var createMaterialRequest = new { MaterialId = materialId, MaterialType = materialType, DisplayName = displayName, Content = content };
-        var response = await _httpClient.PostAsJsonAsync("/api/admin/materials", createMaterialRequest, cancellationToken);
+        var response = await _httpClient.PostAsJsonAsync("/api/materials", createMaterialRequest, cancellationToken);
 
         if (response.IsSuccessStatusCode == false)
         {
@@ -95,7 +95,7 @@ public class AdminManager : IAdminManager
     public async Task<Result<MaterialDto>> UpdateMaterial(string materialId, MaterialType materialType, string displayName, string content, CancellationToken cancellationToken = default)
     {
         var updateMaterialRequest = new { MaterialType = materialType, DisplayName = displayName, Content = content };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/materials/{materialId}", updateMaterialRequest, cancellationToken);
+        var response = await _httpClient.PutAsJsonAsync($"/api/materials/{materialId}", updateMaterialRequest, cancellationToken);
 
         if (response.IsSuccessStatusCode == false)
         {
@@ -108,7 +108,7 @@ public class AdminManager : IAdminManager
 
     public async Task<Result> DeleteMaterial(string materialId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.DeleteAsync($"/api/admin/materials/{materialId}", cancellationToken);
+        var response = await _httpClient.DeleteAsync($"/api/materials/{materialId}", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError(response, cancellationToken);
@@ -119,7 +119,7 @@ public class AdminManager : IAdminManager
 
     public async Task<Result<IEnumerable<UserDto>>> GetMaterialAccess(string materialId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync($"/api/admin/materials/{materialId}/access", cancellationToken);
+        var response = await _httpClient.GetAsync($"/api/materials/{materialId}/access", cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
@@ -133,11 +133,10 @@ public class AdminManager : IAdminManager
         return Result<IEnumerable<UserDto>>.Success(usersWithAccess);
     }
 
-    public async Task<Result> SetMaterialAccess(string materialId, IEnumerable<string> userIds, CancellationToken cancellationToken = default)
+    public async Task<Result> AddMaterialAccess(string materialId, string userId, CancellationToken cancellationToken = default)
     {
-        var setAccessRequest = new { UserIds = userIds };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/materials/{materialId}/access", setAccessRequest, cancellationToken);
-
+        var addAccessRequest = new { UserId = userId, MaterialId = materialId };
+        var response = await _httpClient.PostAsJsonAsync("/api/materials/access", addAccessRequest, cancellationToken);
         if (response.IsSuccessStatusCode == false)
         {
             return await ApiErrorMatcher.MatchError(response, cancellationToken);
@@ -146,4 +145,20 @@ public class AdminManager : IAdminManager
         return Result.Success();
     }
 
+    public async Task<Result> RemoveMaterialAccess(string materialId, string userId, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/materials/access")
+        {
+            Content = JsonContent.Create(new { UserId = userId, MaterialId = materialId })
+        };
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        if (response.IsSuccessStatusCode == false)
+        {
+            return await ApiErrorMatcher.MatchError(response, cancellationToken);
+        }
+
+        return Result.Success();
+    }
+
+    private sealed record UserListResponse(IEnumerable<UserDto>? Users);
 }

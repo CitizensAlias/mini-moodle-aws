@@ -82,20 +82,8 @@ public class AuthService : IAuthService
     public async Task<Result> Logout(CancellationToken cancellationToken = default)
     {
         var httpContext = GetHttpContext();
-        try
-        {
-            using var response = await _httpClient.PostAsync("/api/auth/logout", content: null, cancellationToken);
-            if (response.IsSuccessStatusCode == false)
-            {
-                return await ApiErrorMatcher.MatchError(response, cancellationToken);
-            }
-
-            return Result.Success();
-        }
-        finally
-        {
-            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        }
+        await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Result.Success();
     }
 
     public async Task<Result<UserDto>> GetCurrentUser(CancellationToken cancellationToken = default)
