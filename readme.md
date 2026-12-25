@@ -163,11 +163,11 @@ flowchart LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/backend-build.yml` | PR, push to main | Build |
-| `.github/workflows/frontend-build.yml` | PR, push to main | Build |
+| `.github/workflows/backend-build.yml` | PR | Build and package|
+| `.github/workflows/frontend-build.yml` | PR | Build and package|
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
-| `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
-| `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
+| `.github/workflows/sonarqube.yml` | PR | SonarCloud |
+| `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
 ## 4. Local Development
