@@ -51,6 +51,16 @@ jobs:
       - name: Build with Maven
         run: mvn -B clean package -DskipTests --file pom.xml
 
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build Docker image
-        run: docker build -f docker/Dockerfile -t backend:latest .
+        run: docker build -f docker/Dockerfile -t ghcr.io/${{github.repository}}-backend:latest .
         working-directory: .
+
+      - name: Push Docker image
+        run: docker push ghcr.io/${{ github.repository }}-backend:latest
