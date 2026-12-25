@@ -1,5 +1,7 @@
 package com.example.mini.moodle.aws.materials.access;
 
+import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.models.User;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -12,9 +14,12 @@ import org.springframework.util.ObjectUtils;
 public class UserMaterialAccessService {
 
   private final UserMaterialAccessRepository userMaterialAccessRepository;
+  private final UserService userService;
 
-  public UserMaterialAccessService(UserMaterialAccessRepository userMaterialAccessRepository) {
+  public UserMaterialAccessService(
+      UserMaterialAccessRepository userMaterialAccessRepository, UserService userService) {
     this.userMaterialAccessRepository = userMaterialAccessRepository;
+    this.userService = userService;
   }
 
   /**
@@ -93,6 +98,17 @@ public class UserMaterialAccessService {
   public boolean hasAccess(UUID userId, UUID materialId) {
     Objects.requireNonNull(userId, "User-Id must not be null");
     Objects.requireNonNull(materialId, "Material Id must not be null");
+
+    boolean isAdmin =
+        userService
+            .findByUserId(userId)
+            .map(User::getAdmin)
+            .map(Boolean.TRUE::equals)
+            .orElse(false);
+    if (isAdmin) {
+      return true;
+    }
+
     return userMaterialAccessRepository.hasAccess(userId, materialId);
   }
 

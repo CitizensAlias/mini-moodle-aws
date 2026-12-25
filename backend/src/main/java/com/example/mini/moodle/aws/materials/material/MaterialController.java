@@ -21,6 +21,7 @@ import com.example.mini.moodle.aws.user.dto.response.UserResponse;
 import com.example.mini.moodle.aws.user.models.User;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,7 +69,7 @@ public class MaterialController {
    *
    * @return a response containing the materials
    */
-  @GetMapping("/")
+  @GetMapping()
   public ResponseEntity<MaterialListResponse> all() {
     List<Material> materials = materialService.findAll();
     return ResponseEntity.ok().body(createMaterialResponse(materials));
@@ -105,28 +106,31 @@ public class MaterialController {
    * @param materialCreateRequest the details of the material to create
    * @return a response containing the result of the operation
    */
-  @PostMapping("/")
+  @PostMapping()
   public ResponseEntity<ApiResponse> createMaterial(
       @RequestBody MaterialCreateRequest materialCreateRequest) {
     if (ObjectUtils.isEmpty(materialCreateRequest)
-        || ObjectUtils.isEmpty(materialCreateRequest.type())
+        || ObjectUtils.isEmpty(materialCreateRequest.materialType())
         || ObjectUtils.isEmpty(materialCreateRequest.content())
         || ObjectUtils.isEmpty(materialCreateRequest.displayName())) {
       return ResponseEntity.badRequest()
           .body(new ErrorResponse("Malformed body or invalid values"));
     }
 
+    MaterialType parsedMaterialType;
     try {
-      MaterialType.valueOf(materialCreateRequest.type());
+      parsedMaterialType =
+          MaterialType.valueOf(
+              materialCreateRequest.materialType().trim().toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException unused) {
       return ResponseEntity.badRequest()
           .body(new ErrorResponse("Malformed body or invalid values"));
     }
 
-    if (materialCreateRequest.type().equals(MaterialType.TEXT.name())) {
+    if (parsedMaterialType == MaterialType.TEXT) {
       TextMaterial textMaterial =
           TextMaterial.builder()
-              .type(MaterialType.valueOf(materialCreateRequest.type()))
+              .type(parsedMaterialType)
               .displayName(materialCreateRequest.displayName())
               .description(materialCreateRequest.description())
               .content(materialCreateRequest.content())
@@ -136,7 +140,7 @@ public class MaterialController {
     } else {
       ImageMaterial imageMaterial =
           ImageMaterial.builder()
-              .type(MaterialType.valueOf(materialCreateRequest.type()))
+              .type(parsedMaterialType)
               .displayName(materialCreateRequest.displayName())
               .description(materialCreateRequest.description())
               .s3ObjectKey(materialCreateRequest.content())

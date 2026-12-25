@@ -1,0 +1,157 @@
+@page "/admin/materials"
+@attribute [Authorize(Roles = "ADMIN")]
+@inject IAdminManager AdminManager
+
+<PageTitle>Manage Materials - Mini Moodle</PageTitle>
+
+<div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-5">
+    <div>
+        <MudText Typo="Typo.h4">Manage Materials</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Create, update, delete materials and manage user access</MudText>
+    </div>
+    <MudChip T="string" Color="Color.Secondary" Variant="Variant.Outlined" Icon="@Icons.Material.Filled.LibraryBooks">
+        @_materials.Count total
+    </MudChip>
+</div>
+
+@if (string.IsNullOrEmpty(_successMessage) == false)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-4">
+        @_successMessage
+    </MudAlert>
+}
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="4">
+        <MudPaper Elevation="2" Class="pa-5">
+            <div class="d-flex align-center gap-2 mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.AddCircleOutline" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">Create Material</MudText>
+            </div>
+
+            <EditForm Model="CreateInput" method="post" OnValidSubmit="HandleCreateMaterial" FormName="admin-create-material" Enhance="false">
+                <DataAnnotationsValidator />
+
+                <MudStack Spacing="3">
+                    <div>
+                        <MudTextField T="string"
+                                      ShrinkLabel="true"
+                                      Label="Display Name"
+                                      @bind-Value="CreateInput!.DisplayName"
+                                      For="@(() => CreateInput!.DisplayName)"
+                                      Variant="Variant.Outlined"
+                                      FullWidth="true"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "CreateInput.DisplayName" })" />
+                    </div>
+                    <div>
+                        <label for="create-material-description" class="ssr-field-label">Description</label>
+                        <textarea id="create-material-description"
+                                  name="CreateInput.Description"
+                                  class="ssr-textarea">@CreateInput!.Description</textarea>
+                        <ValidationMessage For="@(() => CreateInput!.Description)" class="validation-message" />
+                    </div>
+
+                    <div>
+                        <label for="create-material-type" class="ssr-field-label">Material Type</label>
+                        <select id="create-material-type" name="CreateInput.MaterialType" class="ssr-select">
+                            <option value="Text" selected="@(CreateInput!.MaterialType == MaterialType.Text)">Text</option>
+                            <option value="Image" selected="@(CreateInput!.MaterialType == MaterialType.Image)">Image</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="create-material-content" class="ssr-field-label">Content (text post or image S3 key / URL)</label>
+                        <textarea id="create-material-content"
+                                  name="CreateInput.Content"
+                                  class="ssr-textarea"
+                                  placeholder="Enter material text or image key/URL...">@CreateInput!.Content</textarea>
+                        <ValidationMessage For="@(() => CreateInput!.Content)" class="validation-message" />
+                    </div>
+
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.Add">
+                        Create Material
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" lg="8">
+        <MudPaper Elevation="2" Class="pa-5">
+            <div class="d-flex align-center gap-2 mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.LibraryBooks" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">All Materials</MudText>
+            </div>
+
+            @if (string.IsNullOrEmpty(_loadError) == false)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-3">
+                    @_loadError
+                </MudAlert>
+            }
+            else if (_materials.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-4 text-center">
+                    No materials have been created yet.
+                </MudText>
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Dense="true" Bordered="false" Elevation="0" Style="overflow-x: auto;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Created At</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var material in _materials)
+                        {
+                            var isImage = material.MaterialType == MaterialType.Image;
+                            <tr>
+                                <td>
+                                    <MudText Typo="Typo.body1" Class="font-weight-bold">@material.DisplayName</MudText>
+                                    @if (string.IsNullOrWhiteSpace(material.Description) == false)
+                                    {
+                                        <MudText Typo="Typo.caption" Class="d-block">@material.Description</MudText>
+                                    }
+                                </td>
+                                <td>
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Variant="Variant.Outlined"
+                                             Color="@(isImage ? Color.Secondary : Color.Primary)">
+                                        @(isImage ? "Image" : "Text")
+                                    </MudChip>
+                                </td>
+                                <td>@material.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td style="text-align: right;">
+                                    <MudButton Href="@($"/admin/materials/{Uri.EscapeDataString(material.MaterialId)}")"
+                                               Variant="Variant.Outlined"
+                                               Color="Color.Primary"
+                                               Size="Size.Small"
+                                               StartIcon="@Icons.Material.Filled.Edit">
+                                        Manage
+                                    </MudButton>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>

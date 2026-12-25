@@ -1,0 +1,250 @@
+@page "/admin/materials/{MaterialId}"
+@attribute [Authorize(Roles = "ADMIN")]
+@inject IAdminManager AdminManager
+@inject IUserManager UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Manage Material - Mini Moodle</PageTitle>
+
+<div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-4">
+    <MudButton Href="/admin/materials"
+               Variant="Variant.Text"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.ArrowBack">
+        Back to Materials
+    </MudButton>
+
+    <MudButton Href="@($"/materials/{Uri.EscapeDataString(MaterialId)}")"
+               Variant="Variant.Outlined"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Visibility">
+        Preview as User
+    </MudButton>
+</div>
+
+@if (string.IsNullOrEmpty(_successMessage) == false)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-4">
+        @_successMessage
+    </MudAlert>
+}
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="6">
+        <MudPaper Elevation="2" Class="pa-6 mb-4">
+            <div class="d-flex align-center gap-2 mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">Edit Material</MudText>
+            </div>
+
+            <MudText Typo="Typo.body1" Color="Color.Secondary" Class="d-block mb-4">
+                Material ID: @MaterialId
+            </MudText>
+
+            @if (string.IsNullOrEmpty(_materialLoadError) == false)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-3">
+                    @_materialLoadError
+                </MudAlert>
+            }
+
+            <EditForm Model="UpdateInput" method="post" OnValidSubmit="HandleUpdateMaterial" FormName="admin-update-material" Enhance="false">
+                <DataAnnotationsValidator />
+
+                <MudStack Spacing="3">
+                    <div>
+                        <MudTextField T="string"
+                                      ShrinkLabel="true"
+                                      Label="Display Name"
+                                      @bind-Value="UpdateInput!.DisplayName"
+                                      For="@(() => UpdateInput!.DisplayName)"
+                                      Variant="Variant.Outlined"
+                                      FullWidth="true"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "UpdateInput.DisplayName" })" />
+                    </div>
+
+                    <div>
+                        <label for="update-material-description" class="ssr-field-label">Description</label>
+                        <textarea id="update-material-description"
+                                  name="UpdateInput.Description"
+                                  class="ssr-textarea">@UpdateInput!.Description</textarea>
+                        <ValidationMessage For="@(() => UpdateInput!.Description)" class="validation-message" />
+                    </div>
+
+                    <div>
+                        <label for="update-material-type" class="ssr-field-label">Material Type</label>
+                        <select id="update-material-type" name="UpdateInput.MaterialType" class="ssr-select">
+                            <option value="Text" selected="@(UpdateInput!.MaterialType == MaterialType.Text)">Text</option>
+                            <option value="Image" selected="@(UpdateInput!.MaterialType == MaterialType.Image)">Image</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="update-material-content" class="ssr-field-label">Content (text post or image S3 key / URL)</label>
+                        <textarea id="update-material-content"
+                                  name="UpdateInput.Content"
+                                  class="ssr-textarea">@UpdateInput!.Content</textarea>
+                        <ValidationMessage For="@(() => UpdateInput!.Content)" class="validation-message" />
+                    </div>
+
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.Save">
+                        Save Changes
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+        </MudPaper>
+
+        <MudPaper Elevation="2" Class="pa-6" Style="border: 1px solid #fecaca;">
+            <div class="d-flex align-center gap-2 mb-2">
+                <MudIcon Icon="@Icons.Material.Filled.DeleteForever" Color="Color.Error" />
+                <MudText Typo="Typo.h6" Color="Color.Error">Delete Material</MudText>
+            </div>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+                This permanently deletes this material and removes all user access grants.
+            </MudText>
+
+            <EditForm Model="DeleteInput" method="post" OnSubmit="HandleDeleteMaterial" FormName="admin-delete-material" Enhance="false">
+                <label class="ssr-checkbox mb-3">
+                    <input type="checkbox" name="DeleteInput.ConfirmDelete" value="true" checked="@(DeleteInput?.ConfirmDelete == true)" />
+                    <span>I understand and want to delete this material.</span>
+                </label>
+                <MudButton ButtonType="ButtonType.Submit"
+                           Variant="Variant.Filled"
+                           Color="Color.Error"
+                           FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Delete">
+                    Delete Material
+                </MudButton>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" lg="6">
+        <MudPaper Elevation="2" Class="pa-6 mb-4">
+            <div class="d-flex align-center gap-2 mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.PersonAdd" Color="Color.Secondary" />
+                <MudText Typo="Typo.h6">Grant User Access</MudText>
+            </div>
+
+            <EditForm Model="AddAccessInput" method="post" OnValidSubmit="HandleAddAccess" FormName="admin-add-access" Enhance="false">
+                <DataAnnotationsValidator />
+
+                <MudStack Spacing="3">
+                    @if (_availableUsers.Count > 0)
+                    {
+                        <div>
+                            <label for="grant-user-select" class="ssr-field-label">Select User</label>
+                            <select id="grant-user-select" name="AddAccessInput.UserId" class="ssr-select">
+                                <option value="">-- Choose a user --</option>
+                                @foreach (var user in _availableUsers.Where(u => u.IsAdmin == false))
+                                {
+                                    <option value="@user.UserId" selected="@(AddAccessInput?.UserId == user.UserId)">
+                                        @user.Username
+                                    </option>
+                                }
+                            </select>
+                            <ValidationMessage For="@(() => AddAccessInput!.UserId)" class="validation-message" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            <MudTextField T="string"
+                            ShrinkLabel="true"
+                                          Label="User ID"
+                                          @bind-Value="AddAccessInput!.UserId"
+                                          For="@(() => AddAccessInput!.UserId)"
+                                          Variant="Variant.Outlined"
+                                          FullWidth="true"
+                                          UserAttributes="@(new Dictionary<string, object> { ["name"] = "AddAccessInput.UserId" })" />
+                        </div>
+                    }
+
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Secondary"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.Add">
+                        Grant Access
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+        </MudPaper>
+
+        <MudPaper Elevation="2" Class="pa-6">
+            <div class="d-flex align-center justify-space-between mb-4">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@Icons.Material.Filled.Security" Color="Color.Primary" />
+                    <MudText Typo="Typo.h6">Users with Access</MudText>
+                </div>
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
+                    @_accessUsers.Count
+                </MudChip>
+            </div>
+
+            @if (string.IsNullOrEmpty(_accessLoadError) == false)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
+                    @_accessLoadError
+                </MudAlert>
+            }
+            else if (_accessUsers.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-4 text-center">
+                    No users currently have access to this material.
+                </MudText>
+            }
+            else
+            {
+                <EditForm Model="RemoveAccessInput" method="post" OnSubmit="HandleRemoveAccess" FormName="admin-remove-access" Enhance="false">
+                    <MudSimpleTable Hover="true" Dense="true" Bordered="false" Elevation="0" Style="overflow-x: auto;">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in _accessUsers)
+                            {
+                                <tr>
+                                    <td>@user.Username</td>
+                                    <td>
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Filled"
+                                                 Color="@(user.IsAdmin ? Color.Secondary : Color.Default)">
+                                            @(user.IsAdmin ? "ADMIN" : "USER")
+                                        </MudChip>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <MudButton ButtonType="ButtonType.Submit"
+                                                   Variant="Variant.Outlined"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.PersonRemove"
+                                                   UserAttributes="@(new Dictionary<string, object> { ["name"] = "RemoveAccessInput.UserId", ["value"] = user.UserId })">
+                                            Remove
+                                        </MudButton>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                </EditForm>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>

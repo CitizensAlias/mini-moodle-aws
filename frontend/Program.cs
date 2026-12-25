@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
@@ -80,6 +81,20 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapPost("/logout", async (HttpContext httpContext, IAntiforgery antiforgery, IAuthService authService) =>
+{
+    try
+    {
+        await antiforgery.ValidateRequestAsync(httpContext);
+    }
+    catch (AntiforgeryValidationException)
+    {
+        return Results.BadRequest("Invalid antiforgery token.");
+    }
+
+    await authService.Logout(httpContext.RequestAborted);
+    return Results.Redirect("/login");
+});
 app.MapRazorComponents<App>();
 
 app.Run();
