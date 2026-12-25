@@ -58,9 +58,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set image name
+        run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Build Docker image
-        run: docker build -f docker/Dockerfile -t ghcr.io/${{github.repository}}-backend:latest .
+        run: docker build -f docker/Dockerfile -t ghcr.io/$IMAGE_NAME-backend:latest .
         working-directory: .
 
       - name: Push Docker image
-        run: docker push ghcr.io/${{ github.repository }}-backend:latest
+        run: docker push ghcr.io/$IMAGE_NAME-backend:latest
