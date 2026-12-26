@@ -9,9 +9,14 @@ env:
 
 on:
   pull_request:
+    branches:
+      - main
     paths:
       - 'backend/**'
       - 'docker/**'
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,8 +24,8 @@ permissions:
   packages: write
 
 jobs:
-  build-spring:
-    name: Build Spring
+  build-and-test:
+    name: Build and test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,6 +57,15 @@ jobs:
             -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml \
             -Dsonar.java.pmd.reportPaths=target/pmd.xml
 
+  docker-image-build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+
+    needs: build-and-test
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
       - name: Build with Maven
         run: mvn -B clean package -DskipTests --file pom.xml
 

@@ -6,8 +6,26 @@ resource "aws_ecs_cluster" "mini-moodle-aws" {
   name = "cluster-mini-moodle-aws"
 }
 
-resource "aws_ecs_service" "mini-moodle-aws" {
+resource "aws_ecs_service" "backend" {
   name            = "backend-service"
+  cluster         = aws_ecs_cluster.mini-moodle-aws.id
+  task_definition = aws_ecs_task_definition.backend.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  network_configuration {
+    subnets          = [aws_subnet.mini-moodle-aws.id]
+    security_groups  = [aws_security_group.ghcr.id]
+    assign_public_ip = true
+  }
+
+  depends_on = [
+    aws_route_table_association.mini-moodle-aws
+  ]
+}
+
+resource "aws_ecs_service" "frontend" {
+  name            = "frontend-service"
   cluster         = aws_ecs_cluster.mini-moodle-aws.id
   task_definition = aws_ecs_task_definition.backend.arn
   desired_count   = 1
