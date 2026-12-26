@@ -7,7 +7,7 @@ import java.util.UUID;
 /** Response with material data. */
 public record MaterialResponse(
     UUID materialId,
-    String type,
+    String materialType,
     String displayName,
     String description,
     String content,

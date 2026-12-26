@@ -1,9 +1,79 @@
-﻿
-<MudNavMenu>
-    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-    
-    <MudNavLink Href="weather" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.List">Weather</MudNavLink>
+﻿<MudAppBar Elevation="2" Fixed="true" Color="Color.Primary">
+    <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex align-center gap-2 top-nav-container">
+        <MudLink Href="/" Underline="Underline.None" Color="Color.Inherit"
+                 Class="d-flex align-center gap-2 mr-4 brand-link">
+            <MudIcon Icon="@Icons.Material.Rounded.School" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Class="font-weight-bold text-nowrap">Mini Moodle</MudText>
+        </MudLink>
 
-</MudNavMenu>
+        <nav class="d-flex align-center gap-1 top-nav-links" aria-label="Primary navigation">
+            <MudButton Href="/" Variant="Variant.Text" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Home"
+                       Class="@GetNavClass("", exact: true)">
+                Home
+            </MudButton>
 
+            <AuthorizeView>
+                <Authorized>
+                    <MudButton Href="/materials" Variant="Variant.Text" Color="Color.Inherit"
+                               StartIcon="@Icons.Material.Filled.MenuBook" Class="@GetNavClass("materials")">
+                        Materials
+                    </MudButton>
+                </Authorized>
+            </AuthorizeView>
 
+            <AuthorizeView>
+                <Authorized>
+                    <MudButton Href="/profile" Variant="Variant.Text" Color="Color.Inherit"
+                               StartIcon="@Icons.Material.Filled.Person" Class="@GetNavClass("profile")">
+                        Profile
+                    </MudButton>
+                </Authorized>
+            </AuthorizeView>
+
+            <AuthorizeView Roles="ADMIN">
+                <Authorized>
+                    <MudDivider Vertical="true" FlexItem="true" Class="mx-2 my-3 nav-divider" />
+
+                    <MudButton Href="/admin/users" Variant="Variant.Text" Color="Color.Inherit"
+                               StartIcon="@Icons.Material.Filled.People" Class="@GetNavClass("admin/users")">
+                        Users
+                    </MudButton>
+
+                    <MudButton Href="/admin/materials" Variant="Variant.Text" Color="Color.Inherit"
+                               StartIcon="@Icons.Material.Filled.LibraryBooks" Class="@GetNavClass("admin/materials")">
+                        Manage Materials
+                    </MudButton>
+                </Authorized>
+            </AuthorizeView>
+        </nav>
+
+        <MudSpacer />
+
+        <div class="d-flex align-center gap-2">
+            <AuthorizeView>
+                <Authorized Context="authState">
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Filled"
+                             Color="@(authState.User.IsInRole("ADMIN") ? Color.Secondary : Color.Default)"
+                             Class="d-none d-md-inline-flex nav-role-chip">
+                        @(authState.User.IsInRole("ADMIN") ? "ADMIN" : "USER")
+                    </MudChip>
+
+                    <form method="post" action="/logout" data-enhance="false" class="d-inline-flex">
+                        <AntiforgeryToken />
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Inherit"
+                                   Size="Size.Small" StartIcon="@Icons.Material.Filled.Logout"
+                                   Class="nav-action-btn text-nowrap">
+                            Sign Out
+                        </MudButton>
+                    </form>
+                </Authorized>
+                <NotAuthorized>
+                    <MudButton Href="/login" Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.Login" Class="text-nowrap">
+                        Sign In
+                    </MudButton>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </MudContainer>
+</MudAppBar>

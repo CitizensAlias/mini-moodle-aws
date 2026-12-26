@@ -1,0 +1,24 @@
+@page "/access-denied"
+
+<PageTitle>Access Denied - Mini Moodle</PageTitle>
+
+<MudGrid Justify="Justify.Center" Class="mt-8">
+    <MudItem xs="12" sm="8" md="6">
+        <MudPaper Elevation="2" Class="pa-6 text-center">
+            <MudIcon Icon="@Icons.Material.Filled.Block" Color="Color.Error" Size="Size.Large" Class="mb-3" />
+            <MudText Typo="Typo.h4" GutterBottom="true">Access Denied</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-5">
+                You do not have the required permissions to view this page.
+                If you believe this is a mistake, contact an administrator.
+            </MudText>
+            <MudStack Row="true" Justify="Justify.Center" Spacing="2">
+                <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Home">
+                    Go Home
+                </MudButton>
+                <MudButton Href="/materials" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.MenuBook">
+                    My Materials
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+</MudGrid>

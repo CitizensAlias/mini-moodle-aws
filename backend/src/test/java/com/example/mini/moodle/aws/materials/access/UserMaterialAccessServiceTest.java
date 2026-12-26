@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.doReturn;
 
+import com.example.mini.moodle.aws.user.UserService;
+import com.example.mini.moodle.aws.user.models.User;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +26,7 @@ public class UserMaterialAccessServiceTest {
   private final UUID materialId = UUID.randomUUID();
 
   @Mock private UserMaterialAccessRepository userMaterialAccessRepository;
+  @Mock private UserService userService;
   @InjectMocks private UserMaterialAccessService userMaterialAccessService;
 
   private UserMaterialAccess userMaterialAccess;
@@ -103,7 +107,7 @@ public class UserMaterialAccessServiceTest {
   @Test
   void failDeleteForUnknownUserId() {
     UserMaterialAccessService service =
-        spy(new UserMaterialAccessService(userMaterialAccessRepository));
+        spy(new UserMaterialAccessService(userMaterialAccessRepository, userService));
     doReturn(new ArrayList<>()).when(service).findByUserId(userId);
     assertThat(service.delete(userMaterialAccess)).isFalse();
   }
@@ -111,7 +115,7 @@ public class UserMaterialAccessServiceTest {
   @Test
   void successDelete() {
     UserMaterialAccessService service =
-        spy(new UserMaterialAccessService(userMaterialAccessRepository));
+        spy(new UserMaterialAccessService(userMaterialAccessRepository, userService));
     doReturn(List.of(userMaterialAccess)).when(service).findByUserId(userId);
     assertThat(service.delete(userMaterialAccess)).isTrue();
     verify(userMaterialAccessRepository).delete(userMaterialAccess);
@@ -132,6 +136,25 @@ public class UserMaterialAccessServiceTest {
   @Test
   void successHasAccess() {
     userMaterialAccessService.hasAccess(userId, materialId);
+    verify(userMaterialAccessRepository).hasAccess(userId, materialId);
+  }
+
+  @Test
+  void successHasAccessAsAdminAI() {
+    User adminUser = User.builder().userId(userId).admin(Boolean.TRUE).build();
+    when(userService.findByUserId(userId)).thenReturn(Optional.of(adminUser));
+
+    assertThat(userMaterialAccessService.hasAccess(userId, materialId)).isTrue();
+    verify(userMaterialAccessRepository, never()).hasAccess(userId, materialId);
+  }
+
+  @Test
+  void successHasAccessAsNonAdminAI() {
+    User regularUser = User.builder().userId(userId).admin(Boolean.FALSE).build();
+    when(userService.findByUserId(userId)).thenReturn(Optional.of(regularUser));
+    when(userMaterialAccessRepository.hasAccess(userId, materialId)).thenReturn(true);
+
+    assertThat(userMaterialAccessService.hasAccess(userId, materialId)).isTrue();
     verify(userMaterialAccessRepository).hasAccess(userId, materialId);
   }
 

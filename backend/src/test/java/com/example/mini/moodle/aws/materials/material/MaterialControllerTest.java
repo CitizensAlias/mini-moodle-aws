@@ -290,6 +290,50 @@ public class MaterialControllerTest {
   }
 
   @Test
+  void successCreateTextMaterialCaseInsensitiveAI() {
+    ResponseEntity<ApiResponse> response =
+        ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
+    MaterialController controller =
+        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+    doReturn(response).when(controller).findMaterial(materialId);
+
+    testTextMaterial.setMaterialId(null);
+    testTextMaterial.setCreatedAt(null);
+    MaterialCreateRequest materialCreateRequest =
+        new MaterialCreateRequest(
+            "Text",
+            testTextMaterial.getDisplayName(),
+            testTextMaterial.getDescription(),
+            testTextMaterial.getContent());
+    when(materialService.saveText(testTextMaterial)).thenReturn(materialId);
+
+    ResponseEntity<ApiResponse> responseEntity = controller.createMaterial(materialCreateRequest);
+    assertEquals(response, responseEntity);
+  }
+
+  @Test
+  void successCreateImageMaterialCaseInsensitiveAI() {
+    ResponseEntity<ApiResponse> response =
+        ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
+    MaterialController controller =
+        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+    doReturn(response).when(controller).findMaterial(materialId);
+
+    testImageMaterial.setMaterialId(null);
+    testImageMaterial.setCreatedAt(null);
+    MaterialCreateRequest materialCreateRequest =
+        new MaterialCreateRequest(
+            "Image",
+            testImageMaterial.getDisplayName(),
+            testImageMaterial.getDescription(),
+            testImageMaterial.getS3ObjectKey());
+    when(materialService.saveImage(testImageMaterial)).thenReturn(materialId);
+
+    ResponseEntity<ApiResponse> responseEntity = controller.createMaterial(materialCreateRequest);
+    assertEquals(response, responseEntity);
+  }
+
+  @Test
   void failUpdateMaterialEmptyBody() {
     ResponseEntity<ApiResponse> responseEntity =
         materialController.updateMaterial(null, materialId);

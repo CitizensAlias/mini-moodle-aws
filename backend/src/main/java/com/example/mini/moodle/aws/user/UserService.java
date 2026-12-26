@@ -103,7 +103,12 @@ public class UserService {
     Objects.requireNonNull(user, "User can not be null");
     Objects.requireNonNull(user.getUserId(), "User can not be null");
 
-    if (findByUserId(user.getUserId()).isEmpty()) {
+    User existingUser = findByUserId(user.getUserId()).orElse(null);
+    if (existingUser == null) {
+      return false;
+    }
+
+    if (existingUser.getAdmin() != null && existingUser.getAdmin()) {
       return false;
     }
 

@@ -1,0 +1,108 @@
+@page "/materials/{MaterialId}"
+@attribute [Authorize]
+
+@inject IUserManager UserManager
+
+<PageTitle>@(_material?.DisplayName ?? "Material") - Mini Moodle</PageTitle>
+
+<div class="mb-4">
+    <MudButton Href="/materials"
+               Variant="Variant.Text"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.ArrowBack">
+        Back to My Materials
+    </MudButton>
+</div>
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+else if (_material.HasValue)
+{
+    var material = _material.Value;
+    var isImage = material.MaterialType == MaterialType.Image;
+
+    <MudPaper Elevation="2" Class="pa-6">
+        <div class="d-flex align-start justify-space-between flex-wrap gap-3 mb-4">
+            <div class="d-flex align-center gap-3">
+                <MudAvatar Color="@(isImage ? Color.Secondary : Color.Primary)" Size="Size.Large">
+                    <MudIcon Icon="@(isImage ? Icons.Material.Filled.Image : Icons.Material.Filled.Description)" />
+                </MudAvatar>
+                <div>
+                    <MudText Typo="Typo.h4">@material.DisplayName</MudText>
+                    <div class="d-flex align-center gap-2 mt-1 flex-wrap">
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Filled"
+                                 Color="@(isImage ? Color.Secondary : Color.Primary)">
+                            @(isImage ? "Image" : "Text")
+                        </MudChip>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Created @material.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")
+                        </MudText>
+                    </div>
+                </div>
+            </div>
+
+            <AuthorizeView Roles="ADMIN">
+                <Authorized>
+                    <MudButton Href="@($"/admin/materials/{Uri.EscapeDataString(material.MaterialId)}")"
+                               Variant="Variant.Outlined"
+                               Color="Color.Secondary"
+                               StartIcon="@Icons.Material.Filled.Edit">
+                        Manage Material
+                    </MudButton>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+
+        <MudDivider Class="my-4" />
+
+        @if (string.IsNullOrWhiteSpace(material.Description) == false)
+        {
+            <MudText Typo="Typo.body1" Class="mb-4">
+                @material.Description
+            </MudText>
+        }
+
+        @if (isImage)
+        {
+            @if (IsHttpUrl(material.Content))
+            {
+                <div class="text-center my-4">
+                    <img src="@material.Content" alt="@material.DisplayName" class="material-preview-img" />
+                </div>
+                <div class="text-center mt-2">
+                    <MudButton Href="@material.Content"
+                               Target="_blank"
+                               Variant="Variant.Outlined"
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.OpenInNew">
+                        Open Image in New Tab
+                    </MudButton>
+                </div>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    Image reference: <span class="monospace-id">@material.Content</span>
+                </MudAlert>
+            }
+        }
+        else
+        {
+            <MudPaper Elevation="0" Outlined="true" Class="pa-5">
+                <MudText Typo="Typo.body1" Class="material-content-text">@material.Content</MudText>
+            </MudPaper>
+        }
+
+        <MudDivider Class="my-5" />
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary">
+            Material ID: @material.MaterialId
+        </MudText>
+    </MudPaper>
+}
