@@ -162,9 +162,19 @@ public class UserServiceTest {
   @Test
   void deleteUserById() {
     testUser.setUserId(UUID.randomUUID());
+    testUser.setAdmin(Boolean.FALSE);
     when(userService.findByUserId(testUser.getUserId())).thenReturn(Optional.ofNullable(testUser));
     assertThat(userService.delete(testUser)).isTrue();
     verify(userRepository).delete(testUser);
+  }
+
+  @Test
+  void doesNotDeleteAdminUserAI() {
+    testUser.setUserId(UUID.randomUUID());
+    when(userService.findByUserId(testUser.getUserId())).thenReturn(Optional.of(testUser));
+
+    assertThat(userService.delete(testUser)).isFalse();
+    verify(userRepository, org.mockito.Mockito.never()).delete(testUser);
   }
 
   @Test

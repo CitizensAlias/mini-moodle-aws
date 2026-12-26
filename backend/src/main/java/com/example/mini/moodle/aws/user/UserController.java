@@ -71,7 +71,7 @@ public class UserController {
    *
    * @return a response containing the users
    */
-  @GetMapping("/all")
+  @GetMapping()
   public ResponseEntity<UserListResponse> all() {
     List<User> users = userService.findAll();
     List<UserResponse> userResponses =
@@ -113,7 +113,7 @@ public class UserController {
    * @param userCreateRequest the details of the user to create
    * @return a response containing the result of the operation
    */
-  @PostMapping("/")
+  @PostMapping
   public ResponseEntity<ApiResponse> create(@RequestBody UserCreateRequest userCreateRequest) {
     if (ObjectUtils.isEmpty(userCreateRequest)
         || ObjectUtils.isEmpty(userCreateRequest.username())
