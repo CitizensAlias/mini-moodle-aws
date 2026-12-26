@@ -26,7 +26,7 @@ namespace minimoodle.Components.Pages
                 var state = await AuthStateTask;
                 if (state.User.Identity?.IsAuthenticated == true)
                 {
-                    NavigationManager.NavigateTo(GetSafeReturnUrl());
+                    NavigationManager.NavigateTo("/", forceLoad: true);
                 }
             }
         }
@@ -44,10 +44,11 @@ namespace minimoodle.Components.Pages
                 return;
             }
 
-            var result = await AuthService.Login(Input.Username.Trim(), Input.Password);
+            var cancellationToken = HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await AuthService.Login(Input.Username.Trim(), Input.Password, cancellationToken);
             if (result.IsSuccess)
             {
-                NavigationManager.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+                NavigationManager.NavigateTo("/", forceLoad: true);
                 return;
             }
 
@@ -58,19 +59,6 @@ namespace minimoodle.Components.Pages
                 ResultError.ServerError => "Could not reach the server. Please try again later.",
                 _ => result.ErrorMessage ?? "Sign in failed."
             };
-        }
-
-        private string GetSafeReturnUrl()
-        {
-            if (string.IsNullOrWhiteSpace(ReturnUrl) == false
-                && ReturnUrl.StartsWith('/')
-                && ReturnUrl.StartsWith("//") == false
-                && ReturnUrl.StartsWith("/\\") == false)
-            {
-                return ReturnUrl;
-            }
-
-            return "/";
         }
 
         public sealed class LoginInputModel
