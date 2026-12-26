@@ -60,6 +60,9 @@ jobs:
   docker-image-build:
     name: Build Docker Image
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
 
     needs: build-and-test
 
