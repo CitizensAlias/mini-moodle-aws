@@ -42,6 +42,23 @@ resource "aws_ecs_task_definition" "backend" {
     image     = var.backend_image
     essential = true
 
+    environment = [
+      { name = "ADMIN_CREATION", value = var.admin_creation },
+      { name = "ADMIN_USERNAME", value = var.admin_username },
+      { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) }
+    ]
+
+    secrets = [
+      {
+        name      = "ADMIN_PASSWORD"
+        valueFrom = aws_secretsmanager_secret.admin_password.arn
+      },
+      {
+        name      = "JWT_SECRET"
+        valueFrom = aws_secretsmanager_secret.jwt_secret.arn
+      }
+    ]
+
     portMappings = [{
       containerPort = var.backend_port
       protocol      = "tcp"
