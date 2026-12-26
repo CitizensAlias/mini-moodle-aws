@@ -12,6 +12,14 @@ resource "aws_vpc" "mini-moodle-aws" {
   enable_dns_hostnames = true
 }
 
+resource "aws_flow_log" "ecs_rds" {
+  vpc_id               = aws_vpc.mini-moodle-aws.id
+  traffic_type         = "ALL"
+  log_destination_type = "cloud-watch-logs"
+
+  max_aggregation_interval = 60
+}
+
 ########################################
 # Public subnet for the application
 ########################################

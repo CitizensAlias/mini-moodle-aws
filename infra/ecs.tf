@@ -66,7 +66,9 @@ resource "aws_ecs_task_definition" "backend" {
     environment = [
       { name = "ADMIN_CREATION", value = var.admin_creation },
       { name = "ADMIN_USERNAME", value = var.admin_username },
-      { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) }
+      { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) },
+      { name = "HOST_DB", value = aws_db_instance.postgres.address },
+      { name = "POSTGRES_DB", value = aws_db_instance.postgres.db_name }
     ]
 
     secrets = [

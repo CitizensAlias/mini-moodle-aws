@@ -23,12 +23,12 @@ resource "aws_security_group" "database" {
   description = "Allows inbound database access"
   vpc_id      = aws_vpc.mini-moodle-aws.id
 
-  egress {
+  ingress {
     description = "Inbound network traffic for database"
     from_port   = 5432
     to_port     = 5432
     protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr_block]
+    security_groups = [aws_security_group.backend.id]
   }
 }
 

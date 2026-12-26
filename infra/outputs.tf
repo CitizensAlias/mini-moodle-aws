@@ -25,3 +25,14 @@ output "public_route_table_id" {
   description = "ID of the public route table"
   value       = aws_route_table.mini-moodle-aws.id
 }
+
+########################################
+# Database
+########################################
+output "database_address" {
+  value = aws_db_instance.postgres.address
+}
+
+output "database_name" {
+  value = aws_db_instance.postgres.db_name
+}
