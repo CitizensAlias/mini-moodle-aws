@@ -1,6 +1,7 @@
 # Mini-Moodle on AWS
 
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
+![Infra](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/infra.yml/badge.svg)
 ![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml/badge.svg)
 ![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
@@ -26,7 +27,6 @@ A small web platform for distributing learning materials (text and images) to se
 ### 2.0 Glossary
 * **ACM (AWS Certificate Manager)** - handles provisioning, management, and deployment of SSL/TLS certificates.
 * **S3 (Simple Storage Service)** - provides scalable object storage for data, backups, and Terraform state files.
-* **ECR (Elastic Container Registry)** - stores, manages, and deploys Docker container images.
 * **ECS (Elastic Container Service)** - orchestrates and manages Docker containers.
 * **ECS Fargate** - runs containers serverless without managing underlying EC2 instances.
 * **R53 (Amazon Route 53)** - provides scalable DNS routing to translate domain names into IP addresses.

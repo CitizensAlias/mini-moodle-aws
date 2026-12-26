@@ -1,8 +1,27 @@
-# ECR repository URL
-output "ecr_repository_url_backend" {
-  value = aws_ecr_repository.backend.repository_url
+########################################
+# Network
+########################################
+output "vpc_id" {
+  description = "ID of the application VPC"
+  value       = aws_vpc.mini-moodle-aws.id
 }
 
-output "ecr_repository_url_frontend" {
-  value = aws_ecr_repository.frontend.repository_url
+output "public_subnet_id" {
+  description = "ID of the public subnet"
+  value       = aws_subnet.mini-moodle-aws.id
+}
+
+output "subnet_availability_zone" {
+  description = "Availability zone containing the subnet"
+  value       = aws_subnet.mini-moodle-aws.availability_zone
+}
+
+output "internet_gateway_id" {
+  description = "ID of the VPC internet gateway"
+  value       = aws_internet_gateway.mini-moodle-aws.id
+}
+
+output "public_route_table_id" {
+  description = "ID of the public route table"
+  value       = aws_route_table.mini-moodle-aws.id
 }
