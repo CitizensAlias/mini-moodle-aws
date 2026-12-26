@@ -1,6 +1,7 @@
 # Mini-Moodle on AWS
 
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
+![Infra](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/infra.yml/badge.svg)
 ![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml/badge.svg)
 ![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
@@ -26,7 +27,6 @@ A small web platform for distributing learning materials (text and images) to se
 ### 2.0 Glossary
 * **ACM (AWS Certificate Manager)** - handles provisioning, management, and deployment of SSL/TLS certificates.
 * **S3 (Simple Storage Service)** - provides scalable object storage for data, backups, and Terraform state files.
-* **ECR (Elastic Container Registry)** - stores, manages, and deploys Docker container images.
 * **ECS (Elastic Container Service)** - orchestrates and manages Docker containers.
 * **ECS Fargate** - runs containers serverless without managing underlying EC2 instances.
 * **R53 (Amazon Route 53)** - provides scalable DNS routing to translate domain names into IP addresses.
@@ -163,11 +163,11 @@ flowchart LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/backend-build.yml` | PR, push to main | Build |
-| `.github/workflows/frontend-build.yml` | PR, push to main | Build |
+| `.github/workflows/backend-build.yml` | PR | Build and package|
+| `.github/workflows/frontend-build.yml` | PR | Build and package|
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
-| `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
-| `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
+| `.github/workflows/sonarqube.yml` | PR | SonarCloud |
+| `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
 ## 4. Local Development
