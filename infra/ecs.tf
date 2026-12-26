@@ -15,12 +15,14 @@ resource "aws_ecs_service" "backend" {
 
   network_configuration {
     subnets          = [aws_subnet.mini-moodle-aws.id]
-    security_groups  = [aws_security_group.ghcr.id]
+    security_groups  = [aws_security_group.ghcr.id, aws_security_group.backend.id]
     assign_public_ip = true
   }
 
   depends_on = [
-    aws_route_table_association.mini-moodle-aws
+    aws_route_table_association.mini-moodle-aws,
+    aws_cloudwatch_log_group.backend_logs,
+    aws_db_instance.postgres
   ]
 }
 
@@ -38,7 +40,8 @@ resource "aws_ecs_service" "frontend" {
   }
 
   depends_on = [
-    aws_route_table_association.mini-moodle-aws
+    aws_route_table_association.mini-moodle-aws,
+    aws_cloudwatch_log_group.frontend_logs
   ]
 }
 
@@ -74,6 +77,10 @@ resource "aws_ecs_task_definition" "backend" {
       {
         name      = "JWT_SECRET"
         valueFrom = aws_secretsmanager_secret.jwt_secret.arn
+      },
+      {
+        name      = "POSTGRES_PASSWORD",
+        valueFrom = "${aws_db_instance.postgres.master_user_secret[0].secret_arn}:password::"
       }
     ]
 

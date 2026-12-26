@@ -66,12 +66,12 @@ flowchart LR
 ```mermaid
 flowchart TB
     User[Browser]
+    GHCR[GHCR<br/>frontend + backend images]
 
     subgraph AWS[AWS region us-east-1]
         R53[Route 53<br/>somedomain.de]
         ACM[ACM certificate<br/>somedomain.de]
         S3IMG[(S3: uploads bucket<br/>private)]
-        ECR[ECR<br/>frontend + backend images]
         SM[Secrets Manager]
         CW[CloudWatch<br/>Logs, Alarm]
 
@@ -95,7 +95,7 @@ flowchart TB
     BE -->|:5432| RDS
     BE -->|AWS SDK, HTTPS| S3IMG
     User -->|HTTPS, presigned URL| S3IMG
-    ECR -.->|image pull| TASK
+    GHCR -.->|image pull| TASK
     SM -.->|DB password, JWT secret,<br/>admin seed| BE
     FE -.->|logs| CW
     BE -.->|logs| CW
@@ -109,7 +109,7 @@ flowchart TB
     classDef shared fill:#a66321,color:#fff,stroke:#6e4014,stroke-width:2px
 
     class FE frontend
-    class BE,ECR,SM,S3IMG backend
+    class BE,GHCR,SM,S3IMG backend
     class RDS database
     class R53,ACM,CW,ALB shared
 ```
@@ -119,16 +119,17 @@ flowchart TB
 | S3 (1 bucket) | Private storage for uploaded images |
 | Route 53 + ACM | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
 | Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, WebSocket support for Blazor Server, entry point for the whole application |
-| ECS Fargate + ECR | Runs one task with two containers (frontend and backend); ECR stores both images built by the pipeline |
+| ECS Fargate| Runs two tasks with two containers (frontend and backend)|
 | RDS PostgreSQL | Relational data |
-| Secrets Manager | DB password, JWT signing key, initial admin password |
-| CloudWatch | Logs of both containers (retention 7 days) |
+| Secrets Manager | JWT signing key, initial admin password |
+| CloudWatch | Logs of both containers and the database (retention 7 days) |
 
 ### 2.3 Network and security groups
 
-| Resource | Subnet | Inbound |
+| Resource | Subnet | Inbound / Outbound|
 |---|---|---|
-| ALB | public | 443 and 80 from the internet (80 only redirects to HTTPS) |
+| ALB | public | Inbound 443 and 80 from the internet (80 only redirects to HTTPS) |
+| ECS task | public (public IP) | Outbound 443 to ghcr.io to pull docker images. |
 | ECS task | public (public IP) | 5000 from the ALB security group only. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
 | RDS | private | 5432 from the ECS security group only |
 
@@ -156,7 +157,7 @@ flowchart LR
     IT --> SA[Static analysis<br/>SonarCloud, CodeQL]
     SA --> SEC[Security scans<br/>gitleaks, Trivy, Checkov]
     SEC --> TP[terraform validate + plan]
-    TP -->|merge to main / tag| IMG[Build and push image to ECR]
+    TP -->|merge to main / tag| IMG[Build and push image to GHCR]
     IMG --> TA[terraform apply]
     TA --> DEP[ECS service update<br/>S3 sync + CloudFront invalidation]
 ```
@@ -168,7 +169,7 @@ flowchart LR
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR | SonarCloud |
 | `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
-| `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
+| `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to GHCR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
 ## 4. Local Development
 (NOT YET IMPLEMENTED)
