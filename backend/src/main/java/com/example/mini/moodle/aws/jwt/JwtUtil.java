@@ -77,6 +77,13 @@ public final class JwtUtil {
    * @return the claims contained in the token
    */
   private Claims parseClaims(String token) {
-    return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
+    return Jwts.parser()
+        .zip()
+        .clear()
+        .and()
+        .verifyWith(signingKey)
+        .build()
+        .parseSignedClaims(token)
+        .getPayload();
   }
 }
