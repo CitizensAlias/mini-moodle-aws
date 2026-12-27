@@ -6,6 +6,7 @@
 ![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
 ![Mutation](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/mutation.yml/badge.svg)
+![Deploy](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/deploy.yml/badge.svg)
 
 
 ## 1. Application and Problem Statement
@@ -170,6 +171,7 @@ flowchart LR
 | `.github/workflows/frontend-build.yml` | PR | Build and package|
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR | SonarCloud |
+| `.github/workflows/trivy.yml` | PR, push to main | Trivy |
 | `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
 | `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to GHCR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
@@ -202,9 +204,10 @@ The application implements the following tests:
 - Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
 
 ## 8. Security
-- Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for Github Actions and Docker.
+- Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for GitHub Actions and Docker.
 - GitHub Secret Scanning: Activated to automatically catch pushed secrets.
 - Git-Leaks: Compare workflow - Used to catch pushed secrets with GitHub Actions.
+- Trivy: Scanning of container images.
 
 ## 9. Backend
 - JaCoCo: Used to generates reports showing covered and untested lines or branches.
