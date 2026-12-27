@@ -2,9 +2,19 @@ name: Frontend Build
 
 on:
   pull_request:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+  push:
+    branches:
+      - main
     paths:
       - 'frontend/**'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-blazor:
@@ -25,6 +35,16 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Secret scan
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ./frontend
+          scanners: secret
+          exit-code: '1'
+          format: table
+
       - name: Install SonarScanner
         run: dotnet tool install --global dotnet-sonarscanner
 
@@ -41,6 +61,17 @@ jobs:
 
       - name: Restore dependencies
         run: dotnet restore
+
+      - name: Dependency vulnerability scan
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ./frontend
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          format: table
 
       - name: Build Blazor Server
         run: dotnet build --no-restore --configuration Release
