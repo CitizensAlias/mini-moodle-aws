@@ -35,6 +35,8 @@ namespace minimoodle.Components.Pages.Admin
         private string? _errorMessage;
         private string? _successMessage;
 
+        private CancellationToken GetCancellationToken() => HttpContext?.RequestAborted ?? CancellationToken.None;
+
         protected override async Task OnParametersSetAsync()
         {
             var shouldLoadMaterial = UpdateInput is null;
@@ -56,7 +58,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _materialLoadError = null;
 
-            var allResult = await AdminManager.GetMaterials();
+            var allResult = await AdminManager.GetMaterials(GetCancellationToken());
             if (allResult.IsSuccess && allResult.Content is not null)
             {
                 var found = allResult.Content.FirstOrDefault(m => string.Equals(m.MaterialId, MaterialId, StringComparison.OrdinalIgnoreCase));
@@ -74,7 +76,7 @@ namespace minimoodle.Components.Pages.Admin
                 }
             }
 
-            var singleResult = await UserManager.GetMaterial(MaterialId);
+            var singleResult = await UserManager.GetMaterial(MaterialId, GetCancellationToken());
             if (singleResult.IsSuccess)
             {
                 UpdateInput = new UpdateMaterialInput
@@ -103,7 +105,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _accessLoadError = null;
 
-            var accessResult = await AdminManager.GetMaterialAccess(MaterialId);
+            var accessResult = await AdminManager.GetMaterialAccess(MaterialId, GetCancellationToken());
             if (accessResult.IsSuccess && accessResult.Content is not null)
             {
                 _accessUsers = accessResult.Content.ToList();
@@ -121,7 +123,7 @@ namespace minimoodle.Components.Pages.Admin
                 };
             }
 
-            var usersResult = await AdminManager.GetUsers();
+            var usersResult = await AdminManager.GetUsers(GetCancellationToken());
             if (usersResult.IsSuccess && usersResult.Content is not null)
             {
                 _allUsers = usersResult.Content.ToList();
@@ -183,7 +185,8 @@ namespace minimoodle.Components.Pages.Admin
                 UpdateInput.MaterialType,
                 UpdateInput.DisplayName.Trim(),
                 UpdateInput.Description?.Trim() ?? string.Empty,
-                contentToSend);
+                contentToSend,
+                GetCancellationToken());
 
             if (result.IsSuccess)
             {
@@ -217,7 +220,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.DeleteMaterial(MaterialId);
+            var result = await AdminManager.DeleteMaterial(MaterialId, GetCancellationToken());
             if (result.IsSuccess)
             {
                 NavigationManager.NavigateTo("/admin/materials", forceLoad: true);
@@ -244,7 +247,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.AddMaterialAccess(MaterialId, AddAccessInput.UserId.Trim());
+            var result = await AdminManager.AddMaterialAccess(MaterialId, AddAccessInput.UserId.Trim(), GetCancellationToken());
             if (result.IsSuccess)
             {
                 _successMessage = $"Access granted to {_allUsers.FirstOrDefault(u => u.UserId == AddAccessInput.UserId).Username ?? AddAccessInput.UserId}.";
@@ -277,7 +280,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.RemoveMaterialAccess(MaterialId, RemoveAccessInput.UserId.Trim());
+            var result = await AdminManager.RemoveMaterialAccess(MaterialId, RemoveAccessInput.UserId.Trim(), GetCancellationToken());
             if (result.IsSuccess)
             {
                 _successMessage = $"Access removed for {_allUsers.FirstOrDefault(u => u.UserId == RemoveAccessInput.UserId).Username ?? RemoveAccessInput.UserId}.";

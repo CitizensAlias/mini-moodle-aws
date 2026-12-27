@@ -19,6 +19,8 @@ namespace minimoodle.Components.Pages.Admin
         private string? _errorMessage;
         private string? _successMessage;
 
+        private CancellationToken GetCancellationToken() => HttpContext?.RequestAborted ?? CancellationToken.None;
+
         protected override async Task OnInitializedAsync()
         {
             CreateInput ??= new();
@@ -74,7 +76,8 @@ namespace minimoodle.Components.Pages.Admin
                 CreateInput.MaterialType,
                 CreateInput.DisplayName.Trim(),
                 CreateInput.Description?.Trim() ?? string.Empty,
-                contentToSend);
+                contentToSend,
+                GetCancellationToken());
 
             if (result.IsSuccess)
             {
@@ -99,7 +102,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _loadError = null;
 
-            var result = await AdminManager.GetMaterials();
+            var result = await AdminManager.GetMaterials(GetCancellationToken());
             if (result.IsSuccess && result.Content is not null)
             {
                 _materials = result.Content.OrderByDescending(m => m.CreatedAt).ToList();
