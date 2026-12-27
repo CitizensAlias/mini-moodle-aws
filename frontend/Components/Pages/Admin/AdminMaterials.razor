@@ -36,7 +36,16 @@
                 <MudText Typo="Typo.h6">Create Material</MudText>
             </div>
 
-            <EditForm Model="CreateInput" method="post" OnValidSubmit="HandleCreateMaterial" FormName="admin-create-material" Enhance="false">
+            @{
+                var isCreateImage = CreateInput!.MaterialType == MaterialType.Image;
+            }
+            <EditForm Model="CreateInput"
+                      method="post"
+                      enctype="multipart/form-data"
+                      data-material-form="true"
+                      OnValidSubmit="HandleCreateMaterial"
+                      FormName="admin-create-material"
+                      Enhance="false">
                 <DataAnnotationsValidator />
 
                 <MudStack Spacing="3">
@@ -60,19 +69,31 @@
 
                     <div>
                         <label for="create-material-type" class="ssr-field-label">Material Type</label>
-                        <select id="create-material-type" name="CreateInput.MaterialType" class="ssr-select">
+                        <select id="create-material-type"
+                                name="CreateInput.MaterialType"
+                                class="ssr-select"
+                                data-material-type-select>
                             <option value="Text" selected="@(CreateInput!.MaterialType == MaterialType.Text)">Text</option>
                             <option value="Image" selected="@(CreateInput!.MaterialType == MaterialType.Image)">Image</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label for="create-material-content" class="ssr-field-label">Content (text post or image S3 key / URL)</label>
+                    <div data-text-content-group class="@(isCreateImage ? "ssr-hidden" : null)">
+                        <label for="create-material-content" class="ssr-field-label">Content</label>
                         <textarea id="create-material-content"
                                   name="CreateInput.Content"
                                   class="ssr-textarea"
-                                  placeholder="Enter material text or image key/URL...">@CreateInput!.Content</textarea>
+                                  placeholder="Enter material text...">@CreateInput!.Content</textarea>
                         <ValidationMessage For="@(() => CreateInput!.Content)" class="validation-message" />
+                    </div>
+
+                    <div data-image-upload-group class="@(isCreateImage == false ? "ssr-hidden" : null)">
+                        <label for="create-material-image" class="ssr-field-label">Image File (JPEG / PNG, max 10 MB)</label>
+                        <input id="create-material-image"
+                               type="file"
+                               name="CreateImageFile"
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               class="ssr-input" />
                     </div>
 
                     <MudButton ButtonType="ButtonType.Submit"

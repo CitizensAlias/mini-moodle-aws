@@ -2,11 +2,15 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
 using minimoodle.Dtos;
 using minimoodle.Enums;
+using minimoodle.Services;
 
 namespace minimoodle.Components.Pages.Admin
 {
     public partial class AdminMaterials
     {
+        [CascadingParameter]
+        private HttpContext? HttpContext { get; set; }
+
         [SupplyParameterFromForm(FormName = "admin-create-material")]
         private CreateMaterialInput? CreateInput { get; set; }
 
@@ -14,6 +18,8 @@ namespace minimoodle.Components.Pages.Admin
         private string? _loadError;
         private string? _errorMessage;
         private string? _successMessage;
+
+        private CancellationToken GetCancellationToken() => HttpContext?.RequestAborted ?? CancellationToken.None;
 
         protected override async Task OnInitializedAsync()
         {
@@ -30,11 +36,48 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
+            string contentToSend;
+            if (CreateInput.MaterialType == MaterialType.Image)
+            {
+                var uploadedFile = HttpContext?.Request.HasFormContentType == true
+                    ? HttpContext.Request.Form.Files.GetFile("CreateImageFile")
+                    : null;
+
+                if (uploadedFile is null || uploadedFile.Length == 0)
+                {
+                    _errorMessage = "Please select a JPEG or PNG image file.";
+                    await LoadMaterialsAsync();
+                    return;
+                }
+
+                var conversion = await ImageUploadHelper.ConvertToBase64Async(uploadedFile, GetCancellationToken());
+                if (conversion.IsSuccess == false || string.IsNullOrEmpty(conversion.Base64Content))
+                {
+                    _errorMessage = conversion.ErrorMessage ?? "Could not process the selected image file.";
+                    await LoadMaterialsAsync();
+                    return;
+                }
+
+                contentToSend = conversion.Base64Content;
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(CreateInput.Content))
+                {
+                    _errorMessage = "Content is required for text materials.";
+                    await LoadMaterialsAsync();
+                    return;
+                }
+
+                contentToSend = CreateInput.Content;
+            }
+
             var result = await AdminManager.CreateMaterial(
                 CreateInput.MaterialType,
                 CreateInput.DisplayName.Trim(),
                 CreateInput.Description?.Trim() ?? string.Empty,
-                CreateInput.Content);
+                contentToSend,
+                GetCancellationToken());
 
             if (result.IsSuccess)
             {
@@ -59,7 +102,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _loadError = null;
 
-            var result = await AdminManager.GetMaterials();
+            var result = await AdminManager.GetMaterials(GetCancellationToken());
             if (result.IsSuccess && result.Content is not null)
             {
                 _materials = result.Content.OrderByDescending(m => m.CreatedAt).ToList();
@@ -85,7 +128,6 @@ namespace minimoodle.Components.Pages.Admin
             [Required(ErrorMessage = "Display name is required.")]
             public string DisplayName { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "Content is required.")]
             public string Content { get; set; } = string.Empty;
         }
     }

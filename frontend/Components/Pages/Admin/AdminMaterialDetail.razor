@@ -55,8 +55,18 @@
                 </MudAlert>
             }
 
-            <EditForm Model="UpdateInput" method="post" OnValidSubmit="HandleUpdateMaterial" FormName="admin-update-material" Enhance="false">
+            @{
+                var isUpdateImage = UpdateInput!.MaterialType == MaterialType.Image;
+            }
+            <EditForm Model="UpdateInput"
+                      method="post"
+                      enctype="multipart/form-data"
+                      data-material-form="true"
+                      OnValidSubmit="HandleUpdateMaterial"
+                      FormName="admin-update-material"
+                      Enhance="false">
                 <DataAnnotationsValidator />
+                <input type="hidden" name="UpdateInput.ExistingImageContent" value="@UpdateInput!.ExistingImageContent" />
 
                 <MudStack Spacing="3">
                     <div>
@@ -80,18 +90,37 @@
 
                     <div>
                         <label for="update-material-type" class="ssr-field-label">Material Type</label>
-                        <select id="update-material-type" name="UpdateInput.MaterialType" class="ssr-select">
+                        <select id="update-material-type"
+                                name="UpdateInput.MaterialType"
+                                class="ssr-select"
+                                data-material-type-select>
                             <option value="Text" selected="@(UpdateInput!.MaterialType == MaterialType.Text)">Text</option>
                             <option value="Image" selected="@(UpdateInput!.MaterialType == MaterialType.Image)">Image</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label for="update-material-content" class="ssr-field-label">Content (text post or image S3 key / URL)</label>
+                    <div data-text-content-group class="@(isUpdateImage ? "ssr-hidden" : null)">
+                        <label for="update-material-content" class="ssr-field-label">Content</label>
                         <textarea id="update-material-content"
                                   name="UpdateInput.Content"
-                                  class="ssr-textarea">@UpdateInput!.Content</textarea>
+                                  class="ssr-textarea"
+                                  placeholder="Enter material text...">@UpdateInput!.Content</textarea>
                         <ValidationMessage For="@(() => UpdateInput!.Content)" class="validation-message" />
+                    </div>
+
+                    <div data-image-upload-group class="@(isUpdateImage == false ? "ssr-hidden" : null)">
+                        <label for="update-material-image" class="ssr-field-label">Image File (JPEG / PNG, max 10 MB)</label>
+                        <input id="update-material-image"
+                               type="file"
+                               name="UpdateImageFile"
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               class="ssr-input" />
+                        @if (string.IsNullOrWhiteSpace(UpdateInput!.ExistingImageContent) == false)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                                Leave empty to keep the current image.
+                            </MudText>
+                        }
                     </div>
 
                     <MudButton ButtonType="ButtonType.Submit"

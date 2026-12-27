@@ -2,12 +2,16 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
 using minimoodle.Dtos;
 using minimoodle.Enums;
+using minimoodle.Services;
 using MudBlazor;
 
 namespace minimoodle.Components.Pages.Admin
 {
     public partial class AdminMaterialDetail
     {
+        [CascadingParameter]
+        private HttpContext? HttpContext { get; set; }
+
         [Parameter]
         public string MaterialId { get; set; } = string.Empty;
 
@@ -31,6 +35,8 @@ namespace minimoodle.Components.Pages.Admin
         private string? _errorMessage;
         private string? _successMessage;
 
+        private CancellationToken GetCancellationToken() => HttpContext?.RequestAborted ?? CancellationToken.None;
+
         protected override async Task OnParametersSetAsync()
         {
             var shouldLoadMaterial = UpdateInput is null;
@@ -52,7 +58,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _materialLoadError = null;
 
-            var allResult = await AdminManager.GetMaterials();
+            var allResult = await AdminManager.GetMaterials(GetCancellationToken());
             if (allResult.IsSuccess && allResult.Content is not null)
             {
                 var found = allResult.Content.FirstOrDefault(m => string.Equals(m.MaterialId, MaterialId, StringComparison.OrdinalIgnoreCase));
@@ -63,13 +69,14 @@ namespace minimoodle.Components.Pages.Admin
                         MaterialType = found.MaterialType,
                         DisplayName = found.DisplayName,
                         Description = found.Description ?? string.Empty,
-                        Content = found.Content
+                        Content = found.MaterialType == MaterialType.Text ? found.Content : string.Empty,
+                        ExistingImageContent = found.MaterialType == MaterialType.Image ? found.Content : string.Empty
                     };
                     return;
                 }
             }
 
-            var singleResult = await UserManager.GetMaterial(MaterialId);
+            var singleResult = await UserManager.GetMaterial(MaterialId, GetCancellationToken());
             if (singleResult.IsSuccess)
             {
                 UpdateInput = new UpdateMaterialInput
@@ -77,7 +84,8 @@ namespace minimoodle.Components.Pages.Admin
                     MaterialType = singleResult.Content.MaterialType,
                     DisplayName = singleResult.Content.DisplayName,
                     Description = singleResult.Content.Description ?? string.Empty,
-                    Content = singleResult.Content.Content
+                    Content = singleResult.Content.MaterialType == MaterialType.Text ? singleResult.Content.Content : string.Empty,
+                    ExistingImageContent = singleResult.Content.MaterialType == MaterialType.Image ? singleResult.Content.Content : string.Empty
                 };
             }
             else
@@ -97,7 +105,7 @@ namespace minimoodle.Components.Pages.Admin
         {
             _accessLoadError = null;
 
-            var accessResult = await AdminManager.GetMaterialAccess(MaterialId);
+            var accessResult = await AdminManager.GetMaterialAccess(MaterialId, GetCancellationToken());
             if (accessResult.IsSuccess && accessResult.Content is not null)
             {
                 _accessUsers = accessResult.Content.ToList();
@@ -115,7 +123,7 @@ namespace minimoodle.Components.Pages.Admin
                 };
             }
 
-            var usersResult = await AdminManager.GetUsers();
+            var usersResult = await AdminManager.GetUsers(GetCancellationToken());
             if (usersResult.IsSuccess && usersResult.Content is not null)
             {
                 _allUsers = usersResult.Content.ToList();
@@ -133,15 +141,59 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
+            string contentToSend;
+            if (UpdateInput.MaterialType == MaterialType.Image)
+            {
+                var uploadedFile = HttpContext?.Request.HasFormContentType == true
+                    ? HttpContext.Request.Form.Files.GetFile("UpdateImageFile")
+                    : null;
+
+                if (uploadedFile is not null && uploadedFile.Length > 0)
+                {
+                    var conversion = await ImageUploadHelper.ConvertToBase64Async(uploadedFile, GetCancellationToken());
+                    if (conversion.IsSuccess == false || string.IsNullOrEmpty(conversion.Base64Content))
+                    {
+                        _errorMessage = conversion.ErrorMessage ?? "Could not process the selected image file.";
+                        return;
+                    }
+
+                    contentToSend = conversion.Base64Content;
+                }
+                else if (string.IsNullOrWhiteSpace(UpdateInput.ExistingImageContent) == false)
+                {
+                    contentToSend = UpdateInput.ExistingImageContent;
+                }
+                else
+                {
+                    _errorMessage = "Please select a JPEG or PNG image file.";
+                    return;
+                }
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(UpdateInput.Content))
+                {
+                    _errorMessage = "Content is required for text materials.";
+                    return;
+                }
+
+                contentToSend = UpdateInput.Content;
+            }
+
             var result = await AdminManager.UpdateMaterial(
                 MaterialId,
                 UpdateInput.MaterialType,
                 UpdateInput.DisplayName.Trim(),
                 UpdateInput.Description?.Trim() ?? string.Empty,
-                UpdateInput.Content);
+                contentToSend,
+                GetCancellationToken());
 
             if (result.IsSuccess)
             {
+                if (UpdateInput.MaterialType == MaterialType.Image)
+                {
+                    UpdateInput.ExistingImageContent = contentToSend;
+                }
                 _successMessage = "Material updated successfully.";
                 return;
             }
@@ -168,7 +220,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.DeleteMaterial(MaterialId);
+            var result = await AdminManager.DeleteMaterial(MaterialId, GetCancellationToken());
             if (result.IsSuccess)
             {
                 NavigationManager.NavigateTo("/admin/materials", forceLoad: true);
@@ -195,7 +247,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.AddMaterialAccess(MaterialId, AddAccessInput.UserId.Trim());
+            var result = await AdminManager.AddMaterialAccess(MaterialId, AddAccessInput.UserId.Trim(), GetCancellationToken());
             if (result.IsSuccess)
             {
                 _successMessage = $"Access granted to {_allUsers.FirstOrDefault(u => u.UserId == AddAccessInput.UserId).Username ?? AddAccessInput.UserId}.";
@@ -228,7 +280,7 @@ namespace minimoodle.Components.Pages.Admin
                 return;
             }
 
-            var result = await AdminManager.RemoveMaterialAccess(MaterialId, RemoveAccessInput.UserId.Trim());
+            var result = await AdminManager.RemoveMaterialAccess(MaterialId, RemoveAccessInput.UserId.Trim(), GetCancellationToken());
             if (result.IsSuccess)
             {
                 _successMessage = $"Access removed for {_allUsers.FirstOrDefault(u => u.UserId == RemoveAccessInput.UserId).Username ?? RemoveAccessInput.UserId}.";
@@ -258,8 +310,9 @@ namespace minimoodle.Components.Pages.Admin
 
             public string Description { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "Content is required.")]
             public string Content { get; set; } = string.Empty;
+
+            public string ExistingImageContent { get; set; } = string.Empty;
         }
 
         public sealed class DeleteMaterialInput

@@ -70,19 +70,28 @@ else
                                  Class="mb-3">
                             @(isImage ? "Image" : "Text")
                         </MudChip>
+                        @if (isImage && ImageUploadHelper.IsDisplayableImageSource(material.Content))
+                        {
+                            <a href="@($"/materials/{Uri.EscapeDataString(material.MaterialId)}")" class="d-block mb-3">
+                                <img src="@material.Content"
+                                     alt="@material.DisplayName"
+                                     class="material-card-img"
+                                     loading="lazy" />
+                            </a>
+                        }
                         @if (string.IsNullOrWhiteSpace(material.Description) == false)
                         {
                             <MudText Typo="Typo.body2" Color="Color.Secondary">
                                 @material.Description
                             </MudText>
                         }
-                        else if (isImage)
+                        else if (isImage && ImageUploadHelper.IsDisplayableImageSource(material.Content) == false)
                         {
                             <MudText Typo="Typo.body2" Color="Color.Secondary">
                                 Open this material to view the image.
                             </MudText>
                         }
-                        else
+                        else if (isImage == false)
                         {
                             <MudText Typo="Typo.body2" Color="Color.Secondary">
                                 @GetPreview(material.Content)

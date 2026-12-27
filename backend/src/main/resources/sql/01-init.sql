@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS text_materials
 CREATE TABLE IF NOT EXISTS image_materials
 (
     image_id      UUID PRIMARY KEY REFERENCES materials (material_id) ON DELETE CASCADE,
-    s3_object_key VARCHAR(255) NOT NULL
+    s3_object_key TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS user_material_access
