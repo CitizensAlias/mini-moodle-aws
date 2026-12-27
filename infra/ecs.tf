@@ -15,32 +15,21 @@ resource "aws_ecs_service" "backend" {
 
   network_configuration {
     subnets          = [aws_subnet.mini-moodle-aws.id]
-    security_groups  = [aws_security_group.ghcr.id]
+    security_groups  = [aws_security_group.ghcr.id, aws_security_group.backend-to-database.id]
     assign_public_ip = true
   }
 
   depends_on = [
-    aws_route_table_association.mini-moodle-aws
+    aws_route_table_association.mini-moodle-aws,
+    aws_cloudwatch_log_group.backend_logs,
+    aws_db_instance.postgres
   ]
-}
 
-resource "aws_ecs_service" "frontend" {
-  name            = "frontend-service"
-  cluster         = aws_ecs_cluster.mini-moodle-aws.id
-  task_definition = aws_ecs_task_definition.backend.arn
-  desired_count   = 1
-  launch_type     = "FARGATE"
-
-  network_configuration {
-    subnets          = [aws_subnet.mini-moodle-aws.id]
-    security_groups  = [aws_security_group.ghcr.id]
-    assign_public_ip = true
+  tags = {
+    Name = "backend-service"
   }
-
-  depends_on = [
-    aws_route_table_association.mini-moodle-aws
-  ]
 }
+
 
 ########################################
 # ECS Fargate
@@ -55,6 +44,10 @@ resource "aws_ecs_task_definition" "backend" {
   memory                   = "512"
   execution_role_arn       = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/LabRole"
 
+  tags = {
+    Name = "backend-task"
+  }
+
   container_definitions = jsonencode([{
     name      = "backend"
     image     = var.backend_image
@@ -63,7 +56,9 @@ resource "aws_ecs_task_definition" "backend" {
     environment = [
       { name = "ADMIN_CREATION", value = var.admin_creation },
       { name = "ADMIN_USERNAME", value = var.admin_username },
-      { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) }
+      { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) },
+      { name = "HOST_DB", value = aws_db_instance.postgres.address },
+      { name = "POSTGRES_DB", value = aws_db_instance.postgres.db_name }
     ]
 
     secrets = [
@@ -74,6 +69,10 @@ resource "aws_ecs_task_definition" "backend" {
       {
         name      = "JWT_SECRET"
         valueFrom = aws_secretsmanager_secret.jwt_secret.arn
+      },
+      {
+        name      = "POSTGRES_PASSWORD",
+        valueFrom = "${aws_db_instance.postgres.master_user_secret[0].secret_arn}:password::"
       }
     ]
 

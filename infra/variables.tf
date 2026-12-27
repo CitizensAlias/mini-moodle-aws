@@ -15,6 +15,69 @@ variable "instance_class" {
 
 data "aws_caller_identity" "current" {}
 
+
+########################################
+# Networking variables
+########################################
+variable "vpc_cidr_block" {
+  description = "VPC CIDR block"
+  type        = string
+  default     = "10.0.0.0/16"
+}
+
+variable "mini_moodle_aws_cidr_block" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.1.0/24"
+}
+
+variable "database_cidr_block1" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.2.0/24"
+}
+
+variable "database_cidr_block2" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.3.0/24"
+}
+
+
+########################################
+# Database variables
+########################################
+variable "database_identifier" {
+  description = "Unique identifier for the database."
+  type        = string
+  default     = "postgres"
+}
+
+variable "postgres_version" {
+  description = "PostgresSQL version"
+  type        = string
+  default     = "18"
+}
+
+variable "database_allocated_storage" {
+  description = "Storage size for the database instance in GB (20GB is required minimum)"
+  type        = number
+  default     = 20
+}
+
+variable "database_name" {
+  description = "Name of the database"
+  type        = string
+  default     = "postgres"
+}
+
+variable "database_username" {
+  description = "Username of the database"
+  type        = string
+  default     = "postgres"
+}
+
+
 ########################################
 # Backend configuration
 ########################################
@@ -59,6 +122,7 @@ variable "jwt_expiration" {
   type        = number
   default     = 9000
 }
+
 
 ########################################
 # Frontend configuration
