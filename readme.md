@@ -1,9 +1,12 @@
 # Mini-Moodle on AWS
 
 [![Quality Gate Passed](https://sonarcloud.io/api/project_badges/measure?project=citizensalias_mini-moodle-aws_backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=citizensalias_mini-moodle-aws_backend)
-![Build](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/ci.yml/badge.svg)
+![Infra](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/infra.yml/badge.svg)
+![Frontend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/frontend-build.yml/badge.svg)
+![Backend](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/backend-build.yml/badge.svg)
 ![Gitleaks](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/gitleaks.yml/badge.svg)
-![Trivy](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/trivy.yml/badge.svg)
+![Mutation](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/mutation.yml/badge.svg)
+![Deploy](https://github.com/CitizensAlias/mini-moodle-aws/actions/workflows/deploy.yml/badge.svg)
 
 
 ## 1. Application and Problem Statement
@@ -25,9 +28,8 @@ A small web platform for distributing learning materials (text and images) to se
 ### 2.0 Glossary
 * **ACM (AWS Certificate Manager)** - handles provisioning, management, and deployment of SSL/TLS certificates.
 * **S3 (Simple Storage Service)** - provides scalable object storage for data, backups, and Terraform state files.
-* **ECR (Elastic Container Registry)** - stores, manages, and deploys Docker container images.
 * **ECS (Elastic Container Service)** - orchestrates and manages Docker containers.
-* **ECS Fargate** - runs containers serverlessly without managing underlying EC2 instances.
+* **ECS Fargate** - runs containers serverless without managing underlying EC2 instances.
 * **R53 (Amazon Route 53)** - provides scalable DNS routing to translate domain names into IP addresses.
 * **ALB (Application Load Balancer)** - distributes incoming HTTP/HTTPS traffic across multiple targets.
 * **RDS (Relational Database Service)** - sets up, operates, and scales managed relational databases.
@@ -65,12 +67,12 @@ flowchart LR
 ```mermaid
 flowchart TB
     User[Browser]
+    GHCR[GHCR<br/>frontend + backend images]
 
     subgraph AWS[AWS region us-east-1]
         R53[Route 53<br/>somedomain.de]
         ACM[ACM certificate<br/>somedomain.de]
         S3IMG[(S3: uploads bucket<br/>private)]
-        ECR[ECR<br/>frontend + backend images]
         SM[Secrets Manager]
         CW[CloudWatch<br/>Logs, Alarm]
 
@@ -94,7 +96,7 @@ flowchart TB
     BE -->|:5432| RDS
     BE -->|AWS SDK, HTTPS| S3IMG
     User -->|HTTPS, presigned URL| S3IMG
-    ECR -.->|image pull| TASK
+    GHCR -.->|image pull| TASK
     SM -.->|DB password, JWT secret,<br/>admin seed| BE
     FE -.->|logs| CW
     BE -.->|logs| CW
@@ -108,7 +110,7 @@ flowchart TB
     classDef shared fill:#a66321,color:#fff,stroke:#6e4014,stroke-width:2px
 
     class FE frontend
-    class BE,ECR,SM,S3IMG backend
+    class BE,GHCR,SM,S3IMG backend
     class RDS database
     class R53,ACM,CW,ALB shared
 ```
@@ -118,25 +120,28 @@ flowchart TB
 | S3 (1 bucket) | Private storage for uploaded images |
 | Route 53 + ACM | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
 | Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, WebSocket support for Blazor Server, entry point for the whole application |
-| ECS Fargate + ECR | Runs one task with two containers (frontend and backend); ECR stores both images built by the pipeline |
+| ECS Fargate| Runs two tasks with one container (frontend or backend)|
 | RDS PostgreSQL | Relational data |
-| Secrets Manager | DB password, JWT signing key, initial admin password |
-| CloudWatch | Logs of both containers (retention 7 days) |
+| Secrets Manager | JWT secret and initial admin password|
+| CloudWatch | Logs of both containers and the database (retention 7 days) |
 
 ### 2.3 Network and security groups
 
-| Resource | Subnet | Inbound |
-|---|---|---|
-| ALB | public | 443 and 80 from the internet (80 only redirects to HTTPS) |
-| ECS task | public (public IP) | 5000 from the ALB security group only. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
-| RDS | private | 5432 from the ECS security group only |
+| Name | Resource | Subnet | Inbound / Outbound|
+|--- |---|---|---|
+| ghcr-image-security-group | ECS task | public (public IP) | Outbound 443 to ghcr.io to pull docker images. |
+| backend-to-database | ECS task | public (public IP) | Outbound 5432 to the database. |
+| database-from-backend | Database | private | Inbound 5432 from the backend. |
+| | ALB | public | Inbound 443 and 80 from the internet (80 only redirects to HTTPS) |
+| | ECS task | public (public IP) | 5000 from the ALB security group only. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
+| | RDS | private | 5432 from the ECS security group only |
 
 ### 2.4 Key architectural decisions
 
 | Decision | Reason | Trade-off |
 |---|---|---|
 | Blazor **Server** in Static Server rendering mode instead of WebAssembly | Frontend runs as a container next to the backend: no CloudFront, nor frontend S3 bucket. The browser never calls the backend, so no CORS and no JWT in the browser | No persistent SignalR connection thus no interactive UIs/feutures |
-| Frontend and backend as two containers in one Fargate task | Backend is reachable only via `localhost`, so it is not exposed to the internet; no service discovery needed | Both are deployed and scaled together (one task definition, one pipeline) |
+| Frontend and backend as two containers in two Fargate tasks| Backend is reachable only via `localhost`, so it is not exposed to the internet; no service discovery needed | Both are deployed and scaled together (one task definition, one pipeline) |
 | ALB with ACM certificate and own domain | HTTPS between browser and ALB; certificate is free and auto-renewed | Own domain and Route 53 zone needed; traffic ALB to task is HTTP inside the VPC |
 | Fargate instead of EC2 | No OS or Docker to maintain; rolling updates and health checks via ECS | Higher cost than a single EC2 |
 | ECS task in a **public** subnet, reachable only from the ALB security group | Avoids NAT Gateway and interface VPC endpoints | Task has a public IP; protected by the security group only |
@@ -155,20 +160,20 @@ flowchart LR
     IT --> SA[Static analysis<br/>SonarCloud, CodeQL]
     SA --> SEC[Security scans<br/>gitleaks, Trivy, Checkov]
     SEC --> TP[terraform validate + plan]
-    TP -->|merge to main / tag| IMG[Build and push image to ECR]
+    TP -->|merge to main / tag| IMG[Build and push image to GHCR]
     IMG --> TA[terraform apply]
     TA --> DEP[ECS service update<br/>S3 sync + CloudFront invalidation]
 ```
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR, push to main | Central workflow triggering the other workflows: frontend, backend |
-| `.github/workflows/backend-build.yml` | Main-CI-Workflow | Build |
-| `.github/workflows/frontend-build.yml` | Main-CI-Workflow | Build |
-| `.github/workflows/sonarqube.yml` | PR, push to main | SonarCloud |
+| `.github/workflows/backend-build.yml` | PR | Build and package|
+| `.github/workflows/frontend-build.yml` | PR | Build and package|
+| `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
+| `.github/workflows/sonarqube.yml` | PR | SonarCloud |
 | `.github/workflows/trivy.yml` | PR, push to main | Trivy |
-| `.github/workflows/infra.yml` | PR (plan), main/tag (apply) | `terraform fmt -check`, `validate`, Checkov, `plan`, `apply` |
-| `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to ECR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
+| `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
+| `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to GHCR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
 
 ## 4. Local Development
 (NOT YET IMPLEMENTED)
@@ -196,6 +201,7 @@ The application implements the following tests:
 - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
 - Regression-Tests: (NOT YET IMPLEMENTED)
 - Flaky tests get caught by maven plugin.
+- Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
 
 ## 8. Security
 - Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for GitHub Actions and Docker.
@@ -209,5 +215,11 @@ The application implements the following tests:
 - PMD: Static code analysis of Source Code for catching empty catch-blocks, complex code, etc.
 - SpotBug: Static code analysis of compiled Byte Code catching NullPointerExceptions, etc.
 
-## 9. KI-Usage
-AI was used to improve the text’s clarity and correct grammar and spelling errors as well as for generating Javadoc.
+## 9. AI-Usage
+- AI was used to improve the text’s clarity and correct grammar and spelling errors.
+- Backend:
+  - All Javadoc was generated by AI.
+  - Test methods that end with "AI" are written by AI (JwtFilterTest).
+- Frontend:
+    - UI was generated with Gemini Helium and Neon
+    - Gemini was also asked to create ServiceExecutor wrapper for better exception handling

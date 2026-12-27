@@ -1,0 +1,105 @@
+@page "/materials"
+@attribute [Authorize]
+@inject IUserManager UserManager
+@inject IAdminManager AdminManager
+@inject IAuthService AuthService
+
+<PageTitle>My Materials - Mini Moodle</PageTitle>
+
+<div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-5">
+    <div>
+        <MudText Typo="Typo.h4">My Materials</MudText>
+        <AuthorizeView Roles="USER">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Learning materials shared with your account</MudText>
+        </AuthorizeView>
+    </div>
+    <AuthorizeView Roles="ADMIN">
+        <Authorized>
+            <MudButton Href="/admin/materials"
+                       Variant="Variant.Outlined"
+                       Color="Color.Secondary"
+                       StartIcon="@Icons.Material.Filled.LibraryBooks">
+                Manage All Materials
+            </MudButton>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+else if (_materials.Count == 0)
+{
+    <MudPaper Elevation="1" Class="pa-8 text-center">
+        <MudIcon Icon="@Icons.Material.Filled.FolderOpen" Color="Color.Secondary" Size="Size.Large" Class="mb-3" />
+        <MudText Typo="Typo.h6" GutterBottom="true">No materials yet</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            You don't have access to any materials right now. Check back after your instructor shares content with you.
+        </MudText>
+    </MudPaper>
+}
+else
+{
+    <MudGrid Spacing="3">
+        @foreach (var material in _materials)
+        {
+            var isImage = material.MaterialType == MaterialType.Image;
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Elevation="2" Class="h-100 d-flex flex-column">
+                    <MudCardHeader>
+                        <CardHeaderAvatar>
+                            <MudAvatar Color="@(isImage ? Color.Secondary : Color.Primary)" Variant="Variant.Filled">
+                                <MudIcon Icon="@(isImage ? Icons.Material.Filled.Image : Icons.Material.Filled.Description)" />
+                            </MudAvatar>
+                        </CardHeaderAvatar>
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@material.DisplayName</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @material.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                            </MudText>
+                        </CardHeaderContent>
+                    </MudCardHeader>
+                    <MudCardContent Class="flex-grow-1 pt-0">
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Outlined"
+                                 Color="@(isImage ? Color.Secondary : Color.Primary)"
+                                 Class="mb-3">
+                            @(isImage ? "Image" : "Text")
+                        </MudChip>
+                        @if (string.IsNullOrWhiteSpace(material.Description) == false)
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                @material.Description
+                            </MudText>
+                        }
+                        else if (isImage)
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Open this material to view the image.
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                @GetPreview(material.Content)
+                            </MudText>
+                        }
+                    </MudCardContent>
+                    <MudCardActions Class="pa-4 pt-0">
+                        <MudButton Href="@($"/materials/{Uri.EscapeDataString(material.MaterialId)}")"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   FullWidth="true"
+                                   EndIcon="@Icons.Material.Filled.ArrowForward">
+                            Open Material
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+}

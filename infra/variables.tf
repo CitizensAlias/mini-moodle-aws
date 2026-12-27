@@ -1,0 +1,134 @@
+########################################
+# General configuration
+########################################
+variable "aws_region" {
+  description = "All instances, etc. will be hosted inside the us (student account restrictions)."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "instance_class" {
+  description = "Type of computing ressource - reduced to a minimum since this is just an example project."
+  type        = string
+  default     = "db.t3.micro"
+}
+
+data "aws_caller_identity" "current" {}
+
+
+########################################
+# Networking variables
+########################################
+variable "vpc_cidr_block" {
+  description = "VPC CIDR block"
+  type        = string
+  default     = "10.0.0.0/16"
+}
+
+variable "mini_moodle_aws_cidr_block" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.1.0/24"
+}
+
+variable "database_cidr_block1" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.2.0/24"
+}
+
+variable "database_cidr_block2" {
+  description = "Application CIDR block"
+  type        = string
+  default     = "10.0.3.0/24"
+}
+
+
+########################################
+# Database variables
+########################################
+variable "database_identifier" {
+  description = "Unique identifier for the database."
+  type        = string
+  default     = "postgres"
+}
+
+variable "postgres_version" {
+  description = "PostgresSQL version"
+  type        = string
+  default     = "18"
+}
+
+variable "database_allocated_storage" {
+  description = "Storage size for the database instance in GB (20GB is required minimum)"
+  type        = number
+  default     = 20
+}
+
+variable "database_name" {
+  description = "Name of the database"
+  type        = string
+  default     = "postgres"
+}
+
+variable "database_username" {
+  description = "Username of the database"
+  type        = string
+  default     = "postgres"
+}
+
+
+########################################
+# Backend configuration
+########################################
+variable "backend_image" {
+  description = "Full GHCR image, including tag"
+  type        = string
+  default     = "ghcr.io/citizensalias/mini-moodle-aws-backend:latest"
+}
+
+variable "backend_port" {
+  description = "Backend access port"
+  type        = number
+  default     = 8080
+}
+
+variable "admin_creation" {
+  description = "Should an admin account be created on startup?"
+  type        = string
+  default     = true
+}
+
+variable "admin_username" {
+  description = "Application admin username"
+  type        = string
+  default     = "admin"
+}
+
+variable "admin_password" {
+  description = "Application admin password"
+  type        = string
+  sensitive   = true
+}
+
+variable "jwt_secret" {
+  description = "Application jwt secret"
+  type        = string
+  sensitive   = true
+}
+
+variable "jwt_expiration" {
+  description = "Application jwt secret"
+  type        = number
+  default     = 9000
+}
+
+
+########################################
+# Frontend configuration
+########################################
+variable "frontend_image" {
+  description = "Full GHCR image, including tag"
+  type        = string
+  default     = "ghcr.io/citizensalias/mini-moodle-aws-frontend:latest"
+}

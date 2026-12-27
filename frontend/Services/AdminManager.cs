@@ -6,144 +6,193 @@ using minimoodle.Enums;
 public class AdminManager : IAdminManager
 {
     private readonly HttpClient _httpClient;
+    private readonly ILogger<AdminManager> _logger;
 
-    public AdminManager(HttpClient httpClient)
+    public AdminManager(HttpClient httpClient, ILogger<AdminManager> logger)
     {
         _httpClient = httpClient;
+        _logger = logger;
     }
 
-    public async Task<Result<IEnumerable<UserDto>>> GetUsers(CancellationToken cancellationToken = default)
-    {
-        var response = await _httpClient.GetAsync("/api/admin/users", cancellationToken);
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result<IEnumerable<UserDto>>> GetUsers(CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
-        }
+            using var response = await _httpClient.GetAsync("/api/users", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
+            }
 
-        var users = await response.Content.ReadFromJsonAsync<IEnumerable<UserDto>>(cancellationToken: cancellationToken);
-        if (users == null)
+            var userList = await response.Content.ReadFromJsonAsync<UserListResponse>(cancellationToken: cancellationToken);
+            if (userList?.Users == null)
+            {
+                return Result<IEnumerable<UserDto>>.Failure(ResultError.ServerError, "Failed to retrieve users.");
+            }
+
+            return Result<IEnumerable<UserDto>>.Success(userList.Users);
+        }, _logger, cancellationToken);
+
+    public Task<Result<UserDto>> GetUser(string userId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return Result<IEnumerable<UserDto>>.Failure(ResultError.ServerError, "Failed to retrieve users.");
-        }
-        return Result<IEnumerable<UserDto>>.Success(users);
-    }
+            using var response = await _httpClient.GetAsync($"/api/users/{userId}", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<UserDto>(response, cancellationToken);
+            }
 
-    public async Task<Result<UserDto>> GetUser(string userId, CancellationToken cancellationToken = default)
-    {
-        var response = await _httpClient.GetAsync($"/api/admin/users/{userId}", cancellationToken);
-        if (response.IsSuccessStatusCode == false)
+            var user = await response.Content.ReadFromJsonAsync<UserDto>(cancellationToken: cancellationToken);
+            return Result<UserDto>.Success(user);
+        }, _logger, cancellationToken);
+
+    public Task<Result<UserDto>> CreateUser(string username, string temporaryPassword, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<UserDto>(response, cancellationToken);
-        }
+            var createUserRequest = new { Username = username, TemporaryPassword = temporaryPassword };
+            using var response = await _httpClient.PostAsJsonAsync("/api/users", createUserRequest, cancellationToken);
 
-        var user = await response.Content.ReadFromJsonAsync<UserDto>(cancellationToken: cancellationToken);
-        return Result<UserDto>.Success(user);
-    }
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<UserDto>(response, cancellationToken);
+            }
 
-    public async Task<Result<UserDto>> CreateUser(string userId, string temporaryPassword, CancellationToken cancellationToken = default)
-    {
-        var createUserRequest = new { UserId = userId, TemporaryPassword = temporaryPassword };
-        var response = await _httpClient.PostAsJsonAsync("/api/admin/users", createUserRequest, cancellationToken);
+            var createdUser = await response.Content.ReadFromJsonAsync<UserDto>(cancellationToken: cancellationToken);
+            return Result<UserDto>.Success(createdUser);
+        }, _logger, cancellationToken);
 
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result> DeleteUser(string userId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<UserDto>(response, cancellationToken);
-        }
+            using var response = await _httpClient.DeleteAsync($"/api/users/{userId}", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError(response, cancellationToken);
+            }
 
-        var createdUser = await response.Content.ReadFromJsonAsync<UserDto>(cancellationToken: cancellationToken);
-        return Result<UserDto>.Success(createdUser);
-    }
+            return Result.Success();
+        }, _logger, cancellationToken);
 
-    public async Task<Result> DeleteUser(string userId, CancellationToken cancellationToken = default)
-    {
-        var response = await _httpClient.DeleteAsync($"/api/admin/users/{userId}", cancellationToken);
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result> ChangePassword(string userId, string newPassword, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError(response, cancellationToken);
-        }
+            var changePasswordRequest = new { NewPassword = newPassword };
+            using var response = await _httpClient.PutAsJsonAsync($"/api/users/{userId}/password", changePasswordRequest, cancellationToken);
 
-        return Result.Success();
-    }
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError(response, cancellationToken);
+            }
 
-    public async Task<Result> ChangePassword(string userId, string newPassword, CancellationToken cancellationToken = default)
-    {
-        var changePasswordRequest = new { NewPassword = newPassword };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/users/{userId}/password", changePasswordRequest, cancellationToken);
+            return Result.Success();
+        }, _logger, cancellationToken);
 
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result<IEnumerable<MaterialDto>>> GetMaterials(CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError(response, cancellationToken);
-        }
+            using var response = await _httpClient.GetAsync("/api/materials", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<IEnumerable<MaterialDto>>(response, cancellationToken);
+            }
 
-        return Result.Success();
-    }
+            var materialList = await response.Content.ReadFromJsonAsync<MaterialListResponse>(cancellationToken: cancellationToken);
+            if (materialList?.Materials == null)
+            {
+                return Result<IEnumerable<MaterialDto>>.Failure(ResultError.ServerError, "Failed to retrieve materials.");
+            }
 
-    public async Task<Result<MaterialDto>> CreateMaterial(string materialId, MaterialType materialType, string displayName, string content, CancellationToken cancellationToken = default)
-    {
-        var createMaterialRequest = new { MaterialId = materialId, MaterialType = materialType, DisplayName = displayName, Content = content };
-        var response = await _httpClient.PostAsJsonAsync("/api/admin/materials", createMaterialRequest, cancellationToken);
+            return Result<IEnumerable<MaterialDto>>.Success(materialList.Materials);
+        }, _logger, cancellationToken);
 
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result<MaterialDto>> CreateMaterial(MaterialType materialType, string displayName, string description, string content, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<MaterialDto>(response, cancellationToken);
-        }
+            var createMaterialRequest = new { MaterialType = materialType, DisplayName = displayName, Description = description, Content = content };
+            using var response = await _httpClient.PostAsJsonAsync("/api/materials", createMaterialRequest, cancellationToken);
 
-        var createdMaterial = await response.Content.ReadFromJsonAsync<MaterialDto>(cancellationToken: cancellationToken);
-        return Result<MaterialDto>.Success(createdMaterial);
-    }
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<MaterialDto>(response, cancellationToken);
+            }
 
-    public async Task<Result<MaterialDto>> UpdateMaterial(string materialId, MaterialType materialType, string displayName, string content, CancellationToken cancellationToken = default)
-    {
-        var updateMaterialRequest = new { MaterialType = materialType, DisplayName = displayName, Content = content };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/materials/{materialId}", updateMaterialRequest, cancellationToken);
+            var createdMaterial = await response.Content.ReadFromJsonAsync<MaterialDto>(cancellationToken: cancellationToken);
+            return Result<MaterialDto>.Success(createdMaterial);
+        }, _logger, cancellationToken);
 
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result<MaterialDto>> UpdateMaterial(string materialId, MaterialType materialType, string displayName, string description, string content, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<MaterialDto>(response, cancellationToken);
-        }
+            var updateMaterialRequest = new { MaterialType = materialType, DisplayName = displayName, Description = description, Content = content };
+            using var response = await _httpClient.PutAsJsonAsync($"/api/materials/{materialId}", updateMaterialRequest, cancellationToken);
 
-        var updatedMaterial = await response.Content.ReadFromJsonAsync<MaterialDto>(cancellationToken: cancellationToken);
-        return Result<MaterialDto>.Success(updatedMaterial);
-    }
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<MaterialDto>(response, cancellationToken);
+            }
 
-    public async Task<Result> DeleteMaterial(string materialId, CancellationToken cancellationToken = default)
-    {
-        var response = await _httpClient.DeleteAsync($"/api/admin/materials/{materialId}", cancellationToken);
-        if (response.IsSuccessStatusCode == false)
+            var updatedMaterial = await response.Content.ReadFromJsonAsync<MaterialDto>(cancellationToken: cancellationToken);
+            return Result<MaterialDto>.Success(updatedMaterial);
+        }, _logger, cancellationToken);
+
+    public Task<Result> DeleteMaterial(string materialId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError(response, cancellationToken);
-        }
+            using var response = await _httpClient.DeleteAsync($"/api/materials/{materialId}", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError(response, cancellationToken);
+            }
 
-        return Result.Success();
-    }
+            return Result.Success();
+        }, _logger, cancellationToken);
 
-    public async Task<Result<IEnumerable<UserDto>>> GetMaterialAccess(string materialId, CancellationToken cancellationToken = default)
-    {
-        var response = await _httpClient.GetAsync($"/api/admin/materials/{materialId}/access", cancellationToken);
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result<IEnumerable<UserDto>>> GetMaterialAccess(string materialId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
-        }
+            using var response = await _httpClient.GetAsync($"/api/materials/{materialId}/access", cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError<IEnumerable<UserDto>>(response, cancellationToken);
+            }
 
-        var usersWithAccess = await response.Content.ReadFromJsonAsync<IEnumerable<UserDto>>(cancellationToken: cancellationToken);
-        if (usersWithAccess == null)
+            var usersWithAccess = await response.Content.ReadFromJsonAsync<UserListResponse>(cancellationToken: cancellationToken);
+            if (usersWithAccess?.Users == null)
+            {
+                return Result<IEnumerable<UserDto>>.Failure(ResultError.ServerError, "Failed to retrieve material access.");
+            }
+
+            return Result<IEnumerable<UserDto>>.Success(usersWithAccess.Users);
+        }, _logger, cancellationToken);
+
+    public Task<Result> AddMaterialAccess(string materialId, string userId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return Result<IEnumerable<UserDto>>.Failure(ResultError.ServerError, "Failed to retrieve material access.");
-        }
-        return Result<IEnumerable<UserDto>>.Success(usersWithAccess);
-    }
+            var addAccessRequest = new { UserId = userId, MaterialId = materialId };
+            using var response = await _httpClient.PostAsJsonAsync("/api/materials/access", addAccessRequest, cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError(response, cancellationToken);
+            }
 
-    public async Task<Result> SetMaterialAccess(string materialId, IEnumerable<string> userIds, CancellationToken cancellationToken = default)
-    {
-        var setAccessRequest = new { UserIds = userIds };
-        var response = await _httpClient.PutAsJsonAsync($"/api/admin/materials/{materialId}/access", setAccessRequest, cancellationToken);
+            return Result.Success();
+        }, _logger, cancellationToken);
 
-        if (response.IsSuccessStatusCode == false)
+    public Task<Result> RemoveMaterialAccess(string materialId, string userId, CancellationToken cancellationToken = default) =>
+        ServiceExecutor.ExecuteAsync(async () =>
         {
-            return await ApiErrorMatcher.MatchError(response, cancellationToken);
-        }
+            using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/materials/access")
+            {
+                Content = JsonContent.Create(new { UserId = userId, MaterialId = materialId })
+            };
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            if (response.IsSuccessStatusCode == false)
+            {
+                return await ApiErrorMatcher.MatchError(response, cancellationToken);
+            }
 
-        return Result.Success();
-    }
+            return Result.Success();
+        }, _logger, cancellationToken);
 
+    private sealed record UserListResponse(IEnumerable<UserDto>? Users);
+    private sealed record MaterialListResponse(IEnumerable<MaterialDto>? Materials);
 }

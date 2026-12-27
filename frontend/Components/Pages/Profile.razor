@@ -1,0 +1,88 @@
+@page "/profile"
+@attribute [Authorize]
+@inject IAuthService AuthService
+
+<PageTitle>Profile - Mini Moodle</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-5">My Profile</MudText>
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+else if (_user.HasValue)
+{
+    var user = _user.Value;
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="7">
+            <MudPaper Elevation="2" Class="pa-6">
+                <div class="d-flex align-center gap-4 mb-5">
+                    <MudAvatar Color="@(user.IsAdmin ? Color.Secondary : Color.Primary)" Size="Size.Large">
+                        <MudIcon Icon="@(user.IsAdmin ? Icons.Material.Filled.AdminPanelSettings : Icons.Material.Filled.Person)" Size="Size.Medium" />
+                    </MudAvatar>
+                    <div>
+                        <MudText Typo="Typo.h6">Account Details</MudText>
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Filled"
+                                 Color="@(user.IsAdmin ? Color.Secondary : Color.Primary)">
+                            @(user.IsAdmin ? "ADMIN" : "USER")
+                        </MudChip>
+                    </div>
+                </div>
+
+                <MudDivider Class="mb-4" />
+
+                <MudSimpleTable Dense="true" Bordered="false" Elevation="0">
+                    <tbody>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">User ID</MudText></td>
+                            <td><span class="monospace-id">@user.UserId</span></td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Username</MudText></td>
+                            <td>@user.Username</td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Role</MudText></td>
+                            <td>@(user.IsAdmin ? "Administrator" : "Standard User")</td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Created At</MudText></td>
+                            <td>@user.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="5">
+            <MudPaper Elevation="2" Class="pa-6">
+                <MudText Typo="Typo.h6" GutterBottom="true">Account Actions</MudText>
+
+                <MudStack Spacing="2">
+                    <MudButton Href="/change-password"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.LockReset">
+                        Change Password
+                    </MudButton>
+
+                    <form method="post" action="/logout" data-enhance="false">
+                        <AntiforgeryToken />
+                        <MudButton ButtonType="ButtonType.Submit"
+                                   Variant="Variant.Outlined"
+                                   Color="Color.Error"
+                                   FullWidth="true"
+                                   StartIcon="@Icons.Material.Filled.Logout">
+                            Sign Out
+                        </MudButton>
+                    </form>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}

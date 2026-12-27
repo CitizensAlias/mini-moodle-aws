@@ -1,0 +1,129 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = "ADMIN")]
+@inject IAdminManager AdminManager
+
+<PageTitle>Manage Users - Mini Moodle</PageTitle>
+
+<div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-5">
+    <div>
+        <MudText Typo="Typo.h4">Manage Users</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Create user accounts and manage existing users</MudText>
+    </div>
+    <MudChip T="string" Color="Color.Secondary" Variant="Variant.Outlined" Icon="@Icons.Material.Filled.People">
+        @_users.Count total
+    </MudChip>
+</div>
+
+@if (string.IsNullOrEmpty(_successMessage) == false)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-4">
+        @_successMessage
+    </MudAlert>
+}
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="4">
+        <MudPaper Elevation="2" Class="pa-5">
+            <div class="d-flex align-center gap-2 mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.PersonAdd" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">Create New User</MudText>
+            </div>
+
+            <EditForm Model="CreateInput" method="post" OnValidSubmit="HandleCreateUser" FormName="admin-create-user"
+                      Enhance="false">
+                <DataAnnotationsValidator />
+
+                <MudStack Spacing="3">
+                    <div>
+                        <MudTextField T="string" ShrinkLabel="true" Label="Username" @bind-Value="CreateInput!.Username"
+                                      For="@(() => CreateInput!.Username)" Variant="Variant.Outlined" FullWidth="true"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "CreateInput.Username" })" />
+                    </div>
+
+                    <div>
+                        <MudTextField T="string" ShrinkLabel="true" Label="Temporary Password"
+                                      InputType="InputType.Password" @bind-Value="CreateInput!.TemporaryPassword"
+                                      For="@(() => CreateInput!.TemporaryPassword)"
+                                      HelperText="The user should change this after their first login." Variant="Variant.Outlined"
+                                      FullWidth="true"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "CreateInput.TemporaryPassword", ["autocomplete"] = "new-password" })" />
+                    </div>
+
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary"
+                               FullWidth="true" StartIcon="@Icons.Material.Filled.Add">
+                        Create User
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" lg="8">
+        <MudPaper Elevation="2" Class="pa-5">
+            <div class="d-flex align-center justify-space-between mb-4">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@Icons.Material.Filled.Group" Color="Color.Primary" />
+                    <MudText Typo="Typo.h6">All Users</MudText>
+                </div>
+            </div>
+
+            @if (_users.Count == 0 && string.IsNullOrEmpty(_loadError))
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-4 text-center">
+                    No users found.
+                </MudText>
+            }
+            else if (string.IsNullOrEmpty(_loadError) == false)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
+                    @_loadError
+                </MudAlert>
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Dense="true" Bordered="false" Elevation="0" Style="overflow-x: auto;">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Created At</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in _users)
+                        {
+                            <tr>
+                                <td>@user.Username</td>
+                                <td>
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Filled"
+                                             Color="@(user.IsAdmin ? Color.Secondary : Color.Default)">
+                                        @(user.IsAdmin ? "ADMIN" : "USER")
+                                    </MudChip>
+                                </td>
+                                <td>@user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td style="text-align: right;">
+                                    @if (user.IsAdmin == false)
+                                    {
+                                        <MudButton Href="@($"/admin/users/{Uri.EscapeDataString(user.UserId)}")"
+                                                   Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.Settings">
+                                            Manage
+                                        </MudButton>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>

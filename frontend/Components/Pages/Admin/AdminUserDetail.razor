@@ -1,0 +1,156 @@
+@page "/admin/users/{UserId}"
+@attribute [Authorize(Roles = "ADMIN")]
+@using System.ComponentModel.DataAnnotations
+@inject IAdminManager AdminManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Manage User - Mini Moodle</PageTitle>
+
+<div class="mb-4">
+    <MudButton Href="/admin/users"
+               Variant="Variant.Text"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.ArrowBack">
+        Back to Users
+    </MudButton>
+</div>
+
+@if (string.IsNullOrEmpty(_successMessage) == false)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-4">
+        @_successMessage
+    </MudAlert>
+}
+
+@if (string.IsNullOrEmpty(_errorMessage) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_errorMessage
+    </MudAlert>
+}
+
+@if (string.IsNullOrEmpty(_loadError) == false)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+        @_loadError
+    </MudAlert>
+}
+else if (_user.HasValue)
+{
+    var user = _user.Value;
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="2" Class="pa-6 h-100">
+                <div class="d-flex align-center gap-3 mb-4">
+                    <MudAvatar Color="@(user.IsAdmin ? Color.Secondary : Color.Primary)" Size="Size.Large">
+                        <MudIcon Icon="@(user.IsAdmin ? Icons.Material.Filled.AdminPanelSettings : Icons.Material.Filled.Person)" />
+                    </MudAvatar>
+                    <div>
+                        <MudText Typo="Typo.h5">@user.Username</MudText>
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Variant="Variant.Filled"
+                                 Color="@(user.IsAdmin ? Color.Secondary : Color.Default)">
+                            @(user.IsAdmin ? "ADMIN" : "USER")
+                        </MudChip>
+                    </div>
+                </div>
+
+                <MudDivider Class="mb-4" />
+
+                <MudSimpleTable Dense="true" Bordered="false" Elevation="0">
+                    <tbody>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">User ID</MudText></td>
+                            <td><span class="monospace-id">@user.UserId</span></td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Username</MudText></td>
+                            <td>@user.Username</td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Role</MudText></td>
+                            <td>@(user.IsAdmin ? "Administrator" : "Standard User")</td>
+                        </tr>
+                        <tr>
+                            <td><MudText Typo="Typo.body2" Color="Color.Secondary">Created At</MudText></td>
+                            <td>@user.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="2" Class="pa-6 mb-4">
+                <div class="d-flex align-center gap-2 mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.LockReset" Color="Color.Primary" />
+                    <MudText Typo="Typo.h6">Reset Password</MudText>
+                </div>
+
+                <EditForm Model="PasswordInput" method="post" OnValidSubmit="HandleResetPassword" FormName="admin-reset-password" Enhance="false">
+                    <DataAnnotationsValidator />
+
+                    <MudStack Spacing="3">
+                        <div>
+                            <MudTextField T="string"
+                            ShrinkLabel="true"
+                                          Label="New Password"
+                                          InputType="InputType.Password"
+                                          @bind-Value="PasswordInput!.NewPassword"
+                                          For="@(() => PasswordInput!.NewPassword)"
+                                          Variant="Variant.Outlined"
+                                          FullWidth="true"
+                                          UserAttributes="@(new Dictionary<string, object> { ["name"] = "PasswordInput.NewPassword", ["autocomplete"] = "new-password" })" />
+                        </div>
+
+                        <div>
+                            <MudTextField T="string"
+                            ShrinkLabel="true"
+                                          Label="Confirm New Password"
+                                          InputType="InputType.Password"
+                                          @bind-Value="PasswordInput!.ConfirmPassword"
+                                          For="@(() => PasswordInput!.ConfirmPassword)"
+                                          Variant="Variant.Outlined"
+                                          FullWidth="true"
+                                          UserAttributes="@(new Dictionary<string, object> { ["name"] = "PasswordInput.ConfirmPassword", ["autocomplete"] = "new-password" })" />
+                        </div>
+
+                        <MudButton ButtonType="ButtonType.Submit"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   FullWidth="true"
+                                   StartIcon="@Icons.Material.Filled.Save">
+                            Set Password
+                        </MudButton>
+                    </MudStack>
+                </EditForm>
+            </MudPaper>
+
+            <MudPaper Elevation="2" Class="pa-6" Style="border: 1px solid #fecaca;">
+                <div class="d-flex align-center gap-2 mb-2">
+                    <MudIcon Icon="@Icons.Material.Filled.DeleteForever" Color="Color.Error" />
+                    <MudText Typo="Typo.h6" Color="Color.Error">Delete User</MudText>
+                </div>
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+                    This permanently removes the user account and cannot be undone.
+                </MudText>
+
+                <EditForm Model="DeleteInput" method="post" OnSubmit="HandleDeleteUser" FormName="admin-delete-user" Enhance="false">
+                    <label class="ssr-checkbox mb-3">
+                        <input type="checkbox" name="DeleteInput.ConfirmDelete" value="true" checked="@(DeleteInput?.ConfirmDelete == true)" />
+                        <span>I understand and want to delete this user.</span>
+                    </label>
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Error"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.Delete">
+                        Delete User
+                    </MudButton>
+                </EditForm>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}

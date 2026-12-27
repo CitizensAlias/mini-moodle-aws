@@ -1,0 +1,75 @@
+@page "/login"
+@using System.ComponentModel.DataAnnotations
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Sign In - Mini Moodle</PageTitle>
+
+<MudGrid Justify="Justify.Center" Class="mt-6">
+    <MudItem xs="12" sm="8" md="5">
+        <MudPaper Elevation="3" Class="pa-6">
+            <div class="text-center mb-5">
+                <MudAvatar Color="Color.Primary" Size="Size.Large" Class="mx-auto mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.Lock" />
+                </MudAvatar>
+                <MudText Typo="Typo.h5" GutterBottom="true">Sign In</MudText>
+            </div>
+
+            @if (string.IsNullOrEmpty(_errorMessage) == false)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+                    @_errorMessage
+                </MudAlert>
+            }
+
+            <EditForm Model="Input" method="post" OnValidSubmit="HandleLogin" FormName="login-form" Enhance="false">
+                <DataAnnotationsValidator />
+
+                <MudStack Spacing="3">
+                    <div>
+                        <MudTextField T="string"
+                        ShrinkLabel="true"
+                                      Label="Username"
+                                      @bind-Value="Input!.Username"
+                                      For="@(() => Input!.Username)"
+                                      Variant="Variant.Outlined"
+                                      FullWidth="true"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Person"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "Input.Username", ["autocomplete"] = "username" })" />
+                    </div>
+
+                    <div>
+                        <MudTextField T="string"
+                        ShrinkLabel="true"
+                                      Label="Password"
+                                      InputType="InputType.Password"
+                                      @bind-Value="Input!.Password"
+                                      For="@(() => Input!.Password)"
+                                      Variant="Variant.Outlined"
+                                      FullWidth="true"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Key"
+                                      UserAttributes="@(new Dictionary<string, object> { ["name"] = "Input.Password", ["autocomplete"] = "current-password" })" />
+                    </div>
+
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Size="Size.Large"
+                               FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.Login"
+                               Class="mt-2">
+                        Sign In
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+
+            <MudDivider Class="my-5" />
+
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center" Class="d-block">
+                Don't have an account? Contact your administrator to receive login credentials.
+            </MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
