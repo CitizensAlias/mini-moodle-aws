@@ -35,8 +35,17 @@ namespace minimoodle.Components.Pages
             }
         }
 
-        private static bool IsHttpUrl(string value) =>
-            Uri.TryCreate(value, UriKind.Absolute, out var uri)
-            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        private static string GetDownloadFileName(MaterialDto material)
+        {
+            var extension = material.Content.StartsWith("data:image/png;base64,", StringComparison.OrdinalIgnoreCase)
+                ? ".png"
+                : ".jpg";
+
+            var safeName = string.IsNullOrWhiteSpace(material.DisplayName)
+                ? "image"
+                : string.Concat(material.DisplayName.Trim().Select(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_'));
+
+            return $"{safeName}{extension}";
+        }
     }
 }

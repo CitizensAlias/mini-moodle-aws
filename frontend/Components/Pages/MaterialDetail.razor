@@ -70,19 +70,32 @@ else if (_material.HasValue)
 
         @if (isImage)
         {
-            @if (IsHttpUrl(material.Content))
+            @if (ImageUploadHelper.IsDisplayableImageSource(material.Content))
             {
                 <div class="text-center my-4">
                     <img src="@material.Content" alt="@material.DisplayName" class="material-preview-img" />
                 </div>
                 <div class="text-center mt-2">
-                    <MudButton Href="@material.Content"
-                               Target="_blank"
-                               Variant="Variant.Outlined"
-                               Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.OpenInNew">
-                        Open Image in New Tab
-                    </MudButton>
+                    @if (ImageUploadHelper.IsHttpUrl(material.Content))
+                    {
+                        <MudButton Href="@material.Content"
+                                   Target="_blank"
+                                   Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.OpenInNew">
+                            Open Image in New Tab
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Href="@material.Content"
+                                   Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Download"
+                                   UserAttributes="@(new Dictionary<string, object> { ["download"] = GetDownloadFileName(material) })">
+                            Download Image
+                        </MudButton>
+                    }
                 </div>
             }
             else
