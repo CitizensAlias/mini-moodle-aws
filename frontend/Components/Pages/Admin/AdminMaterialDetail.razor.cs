@@ -150,7 +150,7 @@ namespace minimoodle.Components.Pages.Admin
 
                 if (uploadedFile is not null && uploadedFile.Length > 0)
                 {
-                    var conversion = await ImageUploadHelper.ConvertToBase64Async(uploadedFile);
+                    var conversion = await ImageUploadHelper.ConvertToBase64Async(uploadedFile, GetCancellationToken());
                     if (conversion.IsSuccess == false || string.IsNullOrEmpty(conversion.Base64Content))
                     {
                         _errorMessage = conversion.ErrorMessage ?? "Could not process the selected image file.";
