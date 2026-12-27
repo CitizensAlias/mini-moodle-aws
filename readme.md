@@ -171,6 +171,7 @@ flowchart LR
 | `.github/workflows/frontend-build.yml` | PR | Build and package|
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR | SonarCloud |
+| `.github/workflows/trivy.yml` | PR, push to main | Trivy |
 | `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
 | `.github/workflows/deploy.yml` | Push to main | Docker build, Trivy scan, push to GHCR |
 
