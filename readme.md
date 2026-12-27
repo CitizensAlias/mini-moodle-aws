@@ -41,7 +41,7 @@ A small web platform for distributing learning materials (text and images) to se
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|"HTTPS (static page)"| FE[Frontend<br/>Blazor Server + MudBlazor]
+    U[Browser] -->|"HTTPS (static page)"| FE[Frontend<br/>Blazor SSR + MudBlazor]
     FE -->|"HTTP, localhost"| BE[Backend<br/>Spring Boot REST API]
     BE -->|JDBC| DB[(PostgreSQL<br/>users, materials, grants)]
     BE -->|upload / delete<br/>validated| FS[(Object storage<br/>image files)]
@@ -57,7 +57,7 @@ flowchart LR
 
 | Component | Responsibility |
 |---|---|
-| Frontend | Blazor Server application: the UI is rendered on the server. Provides login, admin screens (users, materials, access) and the user material view. It is the only client of the backend, calls it over `localhost` and keeps the JWT on the server side, so the browser only holds a session cookie. |
+| Frontend | C# Blazor application: the UI is rendered on the server. Provides login, admin screens (users, materials, access) and the user material view. It is the only client of the backend, calls it over `localhost` and keeps the JWT on the server side, so the browser only holds a session cookie. |
 | Backend | Authentication (BCrypt + JWT), authorization of every material access, upload validation (type, size), presigned URL generation. Not reachable from the internet, only from the frontend container. |
 | PostgreSQL | Users, materials (metadata and text), access grants, S3 object keys. |
 | Object storage | Image binaries. The bucket is fully private. The browser loads images directly from it via presigned URLs. |
@@ -80,7 +80,7 @@ flowchart TB
             subgraph PUB[Public subnets, 2 AZs]
                 ALB[Application Load Balancer<br/>HTTPS :443, :80 redirects to HTTPS<br/>SG: internet]
                 subgraph TASK[ECS Fargate task, public IP, SG: ALB only]
-                    FE[Frontend container<br/>Blazor Server :5000]
+                    FE[Frontend container<br/>Blazor :5000]
                     BE[Backend container<br/>Spring Boot :8080<br/>localhost only]
                 end
             end
@@ -119,7 +119,7 @@ flowchart TB
 |---|---|
 | S3 (1 bucket) | Private storage for uploaded images |
 | Route 53 + ACM | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
-| Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, WebSocket support for Blazor Server, entry point for the whole application |
+| Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, entry point for the whole application |
 | ECS Fargate| Runs two tasks with one container (frontend or backend)|
 | RDS PostgreSQL | Relational data |
 | Secrets Manager | JWT secret and initial admin password|
@@ -188,7 +188,7 @@ flowchart LR
 backend/            Spring Boot application and tests
 database/           Database scripts
 docker/             Docker files including: database
-frontend/           Blazor Server + MudBlazor
+frontend/           C# Blazor + MudBlazor
 infra/              Terraform (network, rds, alb, ecs, storage, cdn, dns, monitoring)
 models/             architecture relevant graphs and .mds
 ```
@@ -223,3 +223,4 @@ The application implements the following tests:
 - Frontend:
     - UI was generated with Gemini Helium and Neon
     - Gemini was also asked to create ServiceExecutor wrapper for better exception handling
+    - creating of github workflows files(at least for frontend) was assisted by AI
