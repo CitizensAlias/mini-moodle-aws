@@ -15,7 +15,7 @@ resource "aws_ecs_service" "backend" {
 
   network_configuration {
     subnets          = [aws_subnet.mini-moodle-aws.id]
-    security_groups  = [aws_security_group.ghcr.id, aws_security_group.backend.id]
+    security_groups  = [aws_security_group.ghcr.id, aws_security_group.backend-to-database.id]
     assign_public_ip = true
   }
 
@@ -29,6 +29,7 @@ resource "aws_ecs_service" "backend" {
     Name = "backend-service"
   }
 }
+
 
 ########################################
 # ECS Fargate

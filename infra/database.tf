@@ -19,7 +19,10 @@ resource "aws_db_instance" "postgres" {
   skip_final_snapshot = true
 
   db_subnet_group_name   = aws_db_subnet_group.database.name
-  vpc_security_group_ids = [aws_security_group.database.id]
+  vpc_security_group_ids = [aws_security_group.database-from-backend.id]
+
+  backup_retention_period = 7
+  backup_window           = "00:00-00:30"
 
   enabled_cloudwatch_logs_exports = [
     "postgresql"

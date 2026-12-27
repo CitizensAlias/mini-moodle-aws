@@ -16,6 +16,7 @@ resource "aws_vpc" "mini-moodle-aws" {
   }
 }
 
+
 ########################################
 # Public subnet for the application
 ########################################
@@ -53,11 +54,8 @@ resource "aws_route_table" "mini-moodle-aws" {
 resource "aws_route_table_association" "mini-moodle-aws" {
   subnet_id      = aws_subnet.mini-moodle-aws.id
   route_table_id = aws_route_table.mini-moodle-aws.id
-
-  tags = {
-    Name = "mini-moodle-aws-route-table-association"
-  }
 }
+
 
 ########################################
 # Private subnet for the database
@@ -85,12 +83,9 @@ resource "aws_subnet" "database2" {
 }
 
 resource "aws_db_subnet_group" "database" {
+  name = "database-subnet-group"
   subnet_ids = [
     aws_subnet.database1.id,
     aws_subnet.database2.id
   ]
-
-  tags = {
-    Name = "database-subnet-group"
-  }
 }

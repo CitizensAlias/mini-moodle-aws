@@ -16,10 +16,11 @@ resource "aws_security_group" "ghcr" {
   }
 }
 
+
 ########################################
 # Database
 ########################################
-resource "aws_security_group" "database" {
+resource "aws_security_group" "database-from-backend" {
   name        = "database-from-backend--security-group"
   description = "Allows inbound database access"
   vpc_id      = aws_vpc.mini-moodle-aws.id
@@ -29,14 +30,15 @@ resource "aws_security_group" "database" {
     from_port       = 5432
     to_port         = 5432
     protocol        = "tcp"
-    security_groups = [aws_security_group.backend.id]
+    security_groups = [aws_security_group.backend-to-database.id]
   }
 }
+
 
 ########################################
 # Backend
 ########################################
-resource "aws_security_group" "backend" {
+resource "aws_security_group" "backend-to-database" {
   name        = "backend-to-database-security-group"
   description = "Allows outbound database access from the backend"
   vpc_id      = aws_vpc.mini-moodle-aws.id

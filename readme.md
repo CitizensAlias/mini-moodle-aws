@@ -119,26 +119,28 @@ flowchart TB
 | S3 (1 bucket) | Private storage for uploaded images |
 | Route 53 + ACM | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
 | Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, WebSocket support for Blazor Server, entry point for the whole application |
-| ECS Fargate| Runs two tasks with two containers (frontend and backend)|
+| ECS Fargate| Runs two tasks with one container (frontend or backend)|
 | RDS PostgreSQL | Relational data |
-| Secrets Manager | JWT signing key, initial admin password |
+| Secrets Manager | JWT secret and initial admin password|
 | CloudWatch | Logs of both containers and the database (retention 7 days) |
 
 ### 2.3 Network and security groups
 
-| Resource | Subnet | Inbound / Outbound|
-|---|---|---|
-| ALB | public | Inbound 443 and 80 from the internet (80 only redirects to HTTPS) |
-| ECS task | public (public IP) | Outbound 443 to ghcr.io to pull docker images. |
-| ECS task | public (public IP) | 5000 from the ALB security group only. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
-| RDS | private | 5432 from the ECS security group only |
+| Name | Resource | Subnet | Inbound / Outbound|
+|--- |---|---|---|
+| ghcr-image-security-group | ECS task | public (public IP) | Outbound 443 to ghcr.io to pull docker images. |
+| backend-to-database | ECS task | public (public IP) | Outbound 5432 to the database. |
+| database-from-backend | Database | private | Inbound 5432 from the backend. |
+| | ALB | public | Inbound 443 and 80 from the internet (80 only redirects to HTTPS) |
+| | ECS task | public (public IP) | 5000 from the ALB security group only. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
+| | RDS | private | 5432 from the ECS security group only |
 
 ### 2.4 Key architectural decisions
 
 | Decision | Reason | Trade-off |
 |---|---|---|
 | Blazor **Server** in Static Server rendering mode instead of WebAssembly | Frontend runs as a container next to the backend: no CloudFront, nor frontend S3 bucket. The browser never calls the backend, so no CORS and no JWT in the browser | No persistent SignalR connection thus no interactive UIs/feutures |
-| Frontend and backend as two containers in one Fargate task | Backend is reachable only via `localhost`, so it is not exposed to the internet; no service discovery needed | Both are deployed and scaled together (one task definition, one pipeline) |
+| Frontend and backend as two containers in two Fargate tasks| Backend is reachable only via `localhost`, so it is not exposed to the internet; no service discovery needed | Both are deployed and scaled together (one task definition, one pipeline) |
 | ALB with ACM certificate and own domain | HTTPS between browser and ALB; certificate is free and auto-renewed | Own domain and Route 53 zone needed; traffic ALB to task is HTTP inside the VPC |
 | Fargate instead of EC2 | No OS or Docker to maintain; rolling updates and health checks via ECS | Higher cost than a single EC2 |
 | ECS task in a **public** subnet, reachable only from the ALB security group | Avoids NAT Gateway and interface VPC endpoints | Task has a public IP; protected by the security group only |
