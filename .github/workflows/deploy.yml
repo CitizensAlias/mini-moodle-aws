@@ -13,6 +13,10 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   docker-backend-image-build:
     name: Build Docker Image

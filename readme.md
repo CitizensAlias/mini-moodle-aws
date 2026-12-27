@@ -171,9 +171,8 @@ flowchart LR
 | `.github/workflows/frontend-build.yml` | PR | Build and package|
 | `.github/workflows/mutation.yml` | Daily at 00:00 | Mutation Testing |
 | `.github/workflows/sonarqube.yml` | PR | SonarCloud |
-| `.github/workflows/trivy.yml` | PR, push to main | Trivy |
 | `.github/workflows/infra.yml` | PR | `terraform fmt -check -recusrive`, `validate` |
-| `.github/workflows/deploy.yml` | main/tag | Docker build, Trivy scan, push to GHCR, `aws ecs update-service --force-new-deployment`; frontend: `dotnet publish`, S3 sync, CloudFront invalidation |
+| `.github/workflows/deploy.yml` | Push to main | Docker build, Trivy scan, push to GHCR |
 
 ## 4. Local Development
 (NOT YET IMPLEMENTED)
@@ -207,7 +206,7 @@ The application implements the following tests:
 - Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for GitHub Actions and Docker.
 - GitHub Secret Scanning: Activated to automatically catch pushed secrets.
 - Git-Leaks: Compare workflow - Used to catch pushed secrets with GitHub Actions.
-- Trivy: Scanning of container images.
+- Trivy: Scanning for dependency vulnerabilities, secrets and of container images.
 
 ## 9. Backend
 - JaCoCo: Used to generates reports showing covered and untested lines or branches.
