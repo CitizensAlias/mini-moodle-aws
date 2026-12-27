@@ -28,4 +28,8 @@ resource "aws_db_instance" "postgres" {
   depends_on = [
     aws_cloudwatch_log_group.database_logs
   ]
+
+  tags = {
+    Name = "postgres"
+  }
 }

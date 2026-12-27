@@ -10,14 +10,10 @@ resource "aws_vpc" "mini-moodle-aws" {
   cidr_block           = var.vpc_cidr_block
   enable_dns_support   = true
   enable_dns_hostnames = true
-}
 
-resource "aws_flow_log" "ecs_rds" {
-  vpc_id               = aws_vpc.mini-moodle-aws.id
-  traffic_type         = "ALL"
-  log_destination_type = "cloud-watch-logs"
-
-  max_aggregation_interval = 60
+  tags = {
+    Name = "mini-moodle-aws-vpc"
+  }
 }
 
 ########################################
@@ -28,6 +24,10 @@ resource "aws_subnet" "mini-moodle-aws" {
   cidr_block              = var.mini_moodle_aws_cidr_block
   availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = true
+
+  tags = {
+    Name = "mini-moodle-aws-subnet"
+  }
 }
 
 # Internet gateway for the vpc of the application.
@@ -43,12 +43,20 @@ resource "aws_route_table" "mini-moodle-aws" {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.mini-moodle-aws.id
   }
+
+  tags = {
+    Name = "mini-moodle-aws-route-table"
+  }
 }
 
 # Associate the route table with the application subnect.
 resource "aws_route_table_association" "mini-moodle-aws" {
   subnet_id      = aws_subnet.mini-moodle-aws.id
   route_table_id = aws_route_table.mini-moodle-aws.id
+
+  tags = {
+    Name = "mini-moodle-aws-route-table-association"
+  }
 }
 
 ########################################
@@ -59,6 +67,10 @@ resource "aws_subnet" "database1" {
   cidr_block              = var.database_cidr_block1
   availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = false
+
+  tags = {
+    Name = "database1-subnet"
+  }
 }
 
 resource "aws_subnet" "database2" {
@@ -66,6 +78,10 @@ resource "aws_subnet" "database2" {
   cidr_block              = var.database_cidr_block2
   availability_zone       = data.aws_availability_zones.available.names[1]
   map_public_ip_on_launch = false
+
+  tags = {
+    Name = "database2-subnet"
+  }
 }
 
 resource "aws_db_subnet_group" "database" {
@@ -73,4 +89,8 @@ resource "aws_db_subnet_group" "database" {
     aws_subnet.database1.id,
     aws_subnet.database2.id
   ]
+
+  tags = {
+    Name = "database-subnet-group"
+  }
 }
