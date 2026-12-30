@@ -42,7 +42,12 @@ resource "aws_ecs_task_definition" "backend" {
   network_mode             = "awsvpc"
   cpu                      = "256"
   memory                   = "512"
-  execution_role_arn       = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/LabRole"
+
+  # Pull images and write logs
+  execution_role_arn = local.lab_role_arn
+
+  # Used inside the container
+  task_role_arn = local.lab_role_arn
 
   tags = {
     Name = "backend-task"
@@ -58,7 +63,10 @@ resource "aws_ecs_task_definition" "backend" {
       { name = "ADMIN_USERNAME", value = var.admin_username },
       { name = "JWT_EXPIRATION", value = tostring(var.jwt_expiration) },
       { name = "HOST_DB", value = aws_db_instance.postgres.address },
-      { name = "POSTGRES_DB", value = aws_db_instance.postgres.db_name }
+      { name = "POSTGRES_DB", value = aws_db_instance.postgres.db_name },
+      { name = "S3_BUCKET_NAME", value = var.bucket_name },
+      { name = "S3_BUCKET_REGION", value = var.aws_region },
+      { name = "S3_BUCKET_ACTIVE", value = var.bucket_active }
     ]
 
     secrets = [
