@@ -57,11 +57,11 @@ public class MaterialController {
   private final Boolean activeS3;
 
   public MaterialController(
-          MaterialService materialService,
-          UserMaterialAccessService userMaterialAccessService,
-          UserService userService,
-          S3Service s3Service,
-          @Value("${s3.bucket.active}") String activeBucket) {
+      MaterialService materialService,
+      UserMaterialAccessService userMaterialAccessService,
+      UserService userService,
+      S3Service s3Service,
+      @Value("${s3.bucket.active}") String activeBucket) {
     this.materialService = materialService;
     this.userMaterialAccessService = userMaterialAccessService;
     this.userService = userService;
@@ -153,16 +153,16 @@ public class MaterialController {
         }
 
         ImageMaterial imageMaterial =
-                ImageMaterial.builder()
-                        .type(parsedMaterialType)
-                        .displayName(materialCreateRequest.displayName())
-                        .description(materialCreateRequest.description())
-                        .s3ObjectKey(s3Key)
-                        .build();
+            ImageMaterial.builder()
+                .type(parsedMaterialType)
+                .displayName(materialCreateRequest.displayName())
+                .description(materialCreateRequest.description())
+                .s3ObjectKey(s3Key)
+                .build();
         id = materialService.saveImage(imageMaterial);
       } catch (Exception unused) {
         return ResponseEntity.badRequest()
-                .body(new ErrorResponse("Malformed body or invalid values"));
+            .body(new ErrorResponse("Malformed body or invalid values"));
       }
       return findMaterial(id);
     }
@@ -239,7 +239,7 @@ public class MaterialController {
         }
 
         ImageMaterial imageMaterial =
-                materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
+            materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
         oldS3Key = imageMaterial.getS3ObjectKey();
         imageMaterial.setDisplayName(materialUpdateRequest.displayName());
         imageMaterial.setDescription(materialUpdateRequest.description());
@@ -247,7 +247,7 @@ public class MaterialController {
         materialService.saveImage(imageMaterial);
       } catch (Exception unused) {
         return ResponseEntity.badRequest()
-                .body(new ErrorResponse("Malformed body or invalid values"));
+            .body(new ErrorResponse("Malformed body or invalid values"));
       }
 
       if (Boolean.TRUE.equals(activeS3)) {

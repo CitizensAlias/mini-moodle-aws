@@ -61,7 +61,6 @@ public class MaterialControllerTest {
   private ImageMaterial testImageMaterial;
   private UserMaterialAccess userMaterialAccess;
 
-
   @BeforeEach
   void setup() {
     testMaterial =
@@ -126,7 +125,12 @@ public class MaterialControllerTest {
   void successGetAllImageMaterialFromS3AI() {
     testMaterial.setType(MaterialType.IMAGE);
     MaterialController controller =
-        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+        new MaterialController(
+            materialService,
+            userMaterialAccessService,
+            userService,
+            s3Service,
+            String.valueOf(Boolean.TRUE));
     when(materialService.findAll()).thenReturn(List.of(testMaterial));
     when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
         .thenReturn(List.of(testImageMaterial));
@@ -217,7 +221,12 @@ public class MaterialControllerTest {
   void successImageMaterialFoundFromS3AI() {
     testMaterial.setType(MaterialType.IMAGE);
     MaterialController controller =
-        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+        new MaterialController(
+            materialService,
+            userMaterialAccessService,
+            userService,
+            s3Service,
+            String.valueOf(Boolean.TRUE));
     when(userService.findUserByAuthorization(authorization)).thenReturn(Optional.of(testUser));
     when(userMaterialAccessService.hasAccess(testUser.getUserId(), materialId))
         .thenReturn(Boolean.TRUE);
@@ -294,7 +303,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testTextMaterial.setMaterialId(null);
@@ -316,7 +331,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testImageMaterial.setMaterialId(null);
@@ -336,20 +357,27 @@ public class MaterialControllerTest {
   @Test
   void successCreateImageMaterialToS3AI() {
     ResponseEntity<ApiResponse> response =
-            ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
+        ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-            spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(Boolean.TRUE)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testImageMaterial.setMaterialId(null);
     testImageMaterial.setCreatedAt(null);
     MaterialCreateRequest materialCreateRequest =
-            new MaterialCreateRequest(
-                    testImageMaterial.getType().name(),
-                    testImageMaterial.getDisplayName(),
-                    testImageMaterial.getDescription(),
-                    testImageMaterial.getS3ObjectKey());
-    when(s3Service.upload(null, materialCreateRequest.content())).thenReturn(testImageMaterial.getS3ObjectKey());
+        new MaterialCreateRequest(
+            testImageMaterial.getType().name(),
+            testImageMaterial.getDisplayName(),
+            testImageMaterial.getDescription(),
+            testImageMaterial.getS3ObjectKey());
+    when(s3Service.upload(null, materialCreateRequest.content()))
+        .thenReturn(testImageMaterial.getS3ObjectKey());
     when(materialService.saveImage(testImageMaterial)).thenReturn(materialId);
 
     ResponseEntity<ApiResponse> responseEntity = controller.createMaterial(materialCreateRequest);
@@ -362,7 +390,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testTextMaterial.setMaterialId(null);
@@ -384,7 +418,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testImageMaterial.setMaterialId(null);
@@ -444,7 +484,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
@@ -464,7 +510,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
@@ -484,7 +536,13 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE)));
+        spy(
+            new MaterialController(
+                materialService,
+                userMaterialAccessService,
+                userService,
+                s3Service,
+                String.valueOf(Boolean.TRUE)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     String newS3ObjectKey = "files/" + UUID.randomUUID();
@@ -525,7 +583,12 @@ public class MaterialControllerTest {
   void successDeleteImageMaterialFromS3AI() {
     testMaterial.setType(MaterialType.IMAGE);
     MaterialController controller =
-        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+        new MaterialController(
+            materialService,
+            userMaterialAccessService,
+            userService,
+            s3Service,
+            String.valueOf(Boolean.TRUE));
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
     when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
         .thenReturn(List.of(testImageMaterial));
@@ -541,7 +604,12 @@ public class MaterialControllerTest {
   void successDeleteImageMaterialS3DeleteFailsAI() {
     testMaterial.setType(MaterialType.IMAGE);
     MaterialController controller =
-        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+        new MaterialController(
+            materialService,
+            userMaterialAccessService,
+            userService,
+            s3Service,
+            String.valueOf(Boolean.TRUE));
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
     when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
         .thenReturn(List.of(testImageMaterial));

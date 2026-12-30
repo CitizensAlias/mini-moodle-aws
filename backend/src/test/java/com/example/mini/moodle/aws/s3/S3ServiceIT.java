@@ -31,7 +31,7 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 @Testcontainers
-@SpringBootTest
+@SpringBootTest(classes = {S3Config.class, S3Service.class})
 @Import(S3ServiceIT.LocalStackClientConfig.class)
 @TestPropertySource(properties = "s3.bucket.region=us-east-1")
 @TestPropertySource(properties = "s3.bucket.name=test-bucket")
@@ -91,12 +91,12 @@ public class S3ServiceIT {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
-    @Test
-    void failUploadNotStartingWithData() {
-        String noBase64Ending = base64.replace("data:", "");
-        assertThatThrownBy(() -> s3Service.upload(key, noBase64Ending))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
+  @Test
+  void failUploadNotStartingWithData() {
+    String noBase64Ending = base64.replace("data:", "");
+    assertThatThrownBy(() -> s3Service.upload(key, noBase64Ending))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
 
   @Test
   void successUpload() {
@@ -112,20 +112,20 @@ public class S3ServiceIT {
     assertThat(object.asByteArray()).isEqualTo(expectedBytes);
   }
 
-    @Test
-    void successUploadWithKeyAI() {
-        String resultKey = s3Service.upload(key, base64);
+  @Test
+  void successUploadWithKeyAI() {
+    String resultKey = s3Service.upload(key, base64);
 
-        ResponseBytes<GetObjectResponse> object =
-                localstackClient.getObjectAsBytes(
-                        GetObjectRequest.builder().bucket(BUCKET_NAME).key(resultKey).build());
-        byte[] expectedBytes = Base64.getDecoder().decode(base64.substring(base64.indexOf(',') + 1));
+    ResponseBytes<GetObjectResponse> object =
+        localstackClient.getObjectAsBytes(
+            GetObjectRequest.builder().bucket(BUCKET_NAME).key(resultKey).build());
+    byte[] expectedBytes = Base64.getDecoder().decode(base64.substring(base64.indexOf(',') + 1));
 
-        assertThat(resultKey).startsWith("files/");
-        assertThat(object.response().contentType()).isEqualTo("image/gif");
-        assertThat(object.asByteArray()).isEqualTo(expectedBytes);
-        assertThat(resultKey).isEqualTo("files/" + key);
-    }
+    assertThat(resultKey).startsWith("files/");
+    assertThat(object.response().contentType()).isEqualTo("image/gif");
+    assertThat(object.asByteArray()).isEqualTo(expectedBytes);
+    assertThat(resultKey).isEqualTo("files/" + key);
+  }
 
   @Test
   void failDownloadNullBase64() {
