@@ -9,6 +9,7 @@ env:
   S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
   S3_BUCKET_REGION: ${{ vars.S3_BUCKET_REGION }}
   S3_BUCKET_ACTIVE: ${{ vars.S3_BUCKET_ACTIVE }}
+  HOST_DB: ${{ vars.HOST_DB }}
 
 on:
   pull_request:

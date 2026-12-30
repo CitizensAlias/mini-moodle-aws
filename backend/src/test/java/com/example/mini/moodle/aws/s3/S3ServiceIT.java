@@ -113,7 +113,7 @@ public class S3ServiceIT {
   }
 
     @Test
-    void successUploadWithKey() {
+    void successUploadWithKeyAI() {
         String resultKey = s3Service.upload(key, base64);
 
         ResponseBytes<GetObjectResponse> object =
@@ -138,7 +138,7 @@ public class S3ServiceIT {
   }
 
   @Test
-  void successDownload() {
+  void successDownloadAI() {
     String resultKey = "files/" + UUID.randomUUID();
     String content = base64.substring(base64.indexOf(',') + 1);
     localstackClient.putObject(
