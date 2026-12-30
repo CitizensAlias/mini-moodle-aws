@@ -76,6 +76,12 @@ jobs:
       - name: Build Blazor Server
         run: dotnet build --no-restore --configuration Release
 
+      - name: Run Unit Tests
+        run: dotnet test tests/minimoodle.Tests/minimoodle.Tests.csproj --configuration Release --filter "Category=Unit"
+
+      - name: Run Integration Tests
+        run: dotnet test tests/minimoodle.Tests/minimoodle.Tests.csproj --no-build --configuration Release --filter "Category=Integration"
+
       - name: SonarScanner End
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

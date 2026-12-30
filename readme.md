@@ -195,13 +195,16 @@ models/             architecture relevant graphs and .mds
 
 ## 7. Tests
 The application implements the following tests:
-- Unit-Tests: Wrote tests with JUnit and AssertJ to verify the functionality of backend methods.
-- Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontainers. S3 is simulated with a LocalStack container, so no AWS account is needed (S3ServiceIT).
-- System-Tests: Used Selenium to test end-to-end user workflows.
-- Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
-- Regression-Tests: When changes are getting pushed to main the frontend and backend tests are running automatically, gurateening 
-- Flaky tests get caught by maven plugin.
-- Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
+- Backend:
+  - Unit-Tests: Wrote tests with JUnit and AssertJ to verify the functionality of backend methods.
+  - Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontainers. S3 is simulated with a LocalStack container, so no AWS account is needed (S3ServiceIT).
+  - System-Tests: Used Selenium to test end-to-end user workflows.
+  - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
+  - Regression-Tests: When changes are getting pushed to main the frontend and backend tests are running automatically, gurateening 
+  - Flaky tests get caught by maven plugin.
+  - Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
+- Frontend:
+  - Unit-Tests created with Xunit and Integration tests with Microsoft's official `Microsoft.AspNetCore.Mvc.Testing` package
 
 ## 8. Security
 - Dependabot: Checks Maven dependencies daily for vulnerabilities frontend and backend and weekly for GitHub Actions and Docker.
@@ -225,4 +228,5 @@ The application implements the following tests:
 - Frontend:
     - UI was generated with Gemini Helium and Neon
     - Gemini was also asked to create ServiceExecutor wrapper for better exception handling
-    - Creating of GitHub workflows files (frontend) was assisted by AI
+    - Creation of GitHub workflows files (frontend) was assisted by AI
+    - Creation of frontend tests was heavily AI assisted
