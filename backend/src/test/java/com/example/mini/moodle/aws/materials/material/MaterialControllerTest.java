@@ -12,12 +12,14 @@ import com.example.mini.moodle.aws.materials.dto.request.MaterialCreateRequest;
 import com.example.mini.moodle.aws.materials.dto.request.MaterialUpdateRequest;
 import com.example.mini.moodle.aws.materials.dto.request.UserMaterialAccessRequest;
 import com.example.mini.moodle.aws.materials.dto.response.MaterialListResponse;
+import com.example.mini.moodle.aws.materials.dto.response.MaterialResponse;
 import com.example.mini.moodle.aws.materials.dto.transformer.ImageMaterialResponseTransformer;
 import com.example.mini.moodle.aws.materials.dto.transformer.TextMaterialResponseTransformer;
 import com.example.mini.moodle.aws.materials.models.ImageMaterial;
 import com.example.mini.moodle.aws.materials.models.Material;
 import com.example.mini.moodle.aws.materials.models.MaterialType;
 import com.example.mini.moodle.aws.materials.models.TextMaterial;
+import com.example.mini.moodle.aws.s3.S3Service;
 import com.example.mini.moodle.aws.user.UserService;
 import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
 import com.example.mini.moodle.aws.user.models.User;
@@ -45,10 +47,12 @@ public class MaterialControllerTest {
   private final String content = UUID.randomUUID().toString();
   private final String s3ObjectKey = UUID.randomUUID().toString();
   private final String authorization = UUID.randomUUID().toString();
+  private final boolean activeBucket = Boolean.FALSE;
 
   @Mock private MaterialService materialService;
   @Mock private UserService userService;
   @Mock private UserMaterialAccessService userMaterialAccessService;
+  @Mock private S3Service s3Service;
   @InjectMocks private MaterialController materialController;
 
   private User testUser;
@@ -56,6 +60,7 @@ public class MaterialControllerTest {
   private TextMaterial testTextMaterial;
   private ImageMaterial testImageMaterial;
   private UserMaterialAccess userMaterialAccess;
+
 
   @BeforeEach
   void setup() {
@@ -115,6 +120,24 @@ public class MaterialControllerTest {
     assertNotNull(responseEntity.getBody());
     assertNotNull(responseEntity.getBody().materials());
     assertFalse(responseEntity.getBody().materials().isEmpty());
+  }
+
+  @Test
+  void successGetAllImageMaterialFromS3AI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    MaterialController controller =
+        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+    when(materialService.findAll()).thenReturn(List.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+    when(s3Service.download(s3ObjectKey)).thenReturn(content);
+
+    ResponseEntity<MaterialListResponse> responseEntity = controller.all();
+    assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    assertNotNull(responseEntity.getBody());
+    assertEquals(1, responseEntity.getBody().materials().size());
+    assertEquals(content, responseEntity.getBody().materials().getFirst().content());
+    verify(s3Service).download(s3ObjectKey);
   }
 
   @Test
@@ -191,6 +214,27 @@ public class MaterialControllerTest {
   }
 
   @Test
+  void successImageMaterialFoundFromS3AI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    MaterialController controller =
+        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+    when(userService.findUserByAuthorization(authorization)).thenReturn(Optional.of(testUser));
+    when(userMaterialAccessService.hasAccess(testUser.getUserId(), materialId))
+        .thenReturn(Boolean.TRUE);
+    when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+    when(s3Service.download(s3ObjectKey)).thenReturn(content);
+
+    ResponseEntity<ApiResponse> responseEntity = controller.getMaterial(authorization, materialId);
+    assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    MaterialResponse materialResponse =
+        assertInstanceOf(MaterialResponse.class, responseEntity.getBody());
+    assertEquals(content, materialResponse.content());
+    verify(s3Service).download(s3ObjectKey);
+  }
+
+  @Test
   void failDeleteMaterialNoMaterialId() {
     ResponseEntity<ApiResponse> responseEntity = materialController.deleteMaterial(null);
     assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
@@ -250,7 +294,7 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testTextMaterial.setMaterialId(null);
@@ -272,7 +316,7 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testImageMaterial.setMaterialId(null);
@@ -290,11 +334,35 @@ public class MaterialControllerTest {
   }
 
   @Test
+  void successCreateImageMaterialToS3AI() {
+    ResponseEntity<ApiResponse> response =
+            ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
+    MaterialController controller =
+            spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE)));
+    doReturn(response).when(controller).findMaterial(materialId);
+
+    testImageMaterial.setMaterialId(null);
+    testImageMaterial.setCreatedAt(null);
+    MaterialCreateRequest materialCreateRequest =
+            new MaterialCreateRequest(
+                    testImageMaterial.getType().name(),
+                    testImageMaterial.getDisplayName(),
+                    testImageMaterial.getDescription(),
+                    testImageMaterial.getS3ObjectKey());
+    when(s3Service.upload(null, materialCreateRequest.content())).thenReturn(testImageMaterial.getS3ObjectKey());
+    when(materialService.saveImage(testImageMaterial)).thenReturn(materialId);
+
+    ResponseEntity<ApiResponse> responseEntity = controller.createMaterial(materialCreateRequest);
+    assertEquals(response, responseEntity);
+    verify(s3Service).upload(null, materialCreateRequest.content());
+  }
+
+  @Test
   void successCreateTextMaterialCaseInsensitiveAI() {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testTextMaterial.setMaterialId(null);
@@ -316,7 +384,7 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     testImageMaterial.setMaterialId(null);
@@ -376,7 +444,7 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(TextMaterialResponseTransformer.transform(testTextMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
@@ -396,7 +464,7 @@ public class MaterialControllerTest {
     ResponseEntity<ApiResponse> response =
         ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
     MaterialController controller =
-        spy(new MaterialController(materialService, userMaterialAccessService, userService));
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(activeBucket)));
     doReturn(response).when(controller).findMaterial(materialId);
 
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
@@ -411,6 +479,33 @@ public class MaterialControllerTest {
   }
 
   @Test
+  void successUpdateImageMaterialToS3AI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    ResponseEntity<ApiResponse> response =
+        ResponseEntity.ok().body(ImageMaterialResponseTransformer.transform(testImageMaterial));
+    MaterialController controller =
+        spy(new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE)));
+    doReturn(response).when(controller).findMaterial(materialId);
+
+    String newS3ObjectKey = "files/" + UUID.randomUUID();
+    MaterialUpdateRequest materialUpdateRequest =
+        new MaterialUpdateRequest(displayName, description, content);
+    when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+    when(s3Service.upload(null, materialUpdateRequest.content())).thenReturn(newS3ObjectKey);
+
+    ResponseEntity<ApiResponse> responseEntity =
+        controller.updateMaterial(materialUpdateRequest, materialId);
+    assertEquals(response, responseEntity);
+    assertEquals(newS3ObjectKey, testImageMaterial.getS3ObjectKey());
+    verify(s3Service).upload(null, materialUpdateRequest.content());
+    var inOrder = inOrder(materialService, s3Service);
+    inOrder.verify(materialService).saveImage(testImageMaterial);
+    inOrder.verify(s3Service).delete(s3ObjectKey);
+  }
+
+  @Test
   void failDeleteMaterialNoMaterialFound() {
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.empty());
     ResponseEntity<ApiResponse> responseEntity = materialController.deleteMaterial(materialId);
@@ -422,6 +517,37 @@ public class MaterialControllerTest {
   void successDeleteMaterial() {
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
     ResponseEntity<ApiResponse> responseEntity = materialController.deleteMaterial(materialId);
+    assertEquals(HttpStatus.NO_CONTENT, responseEntity.getStatusCode());
+    verify(materialService).delete(testMaterial);
+  }
+
+  @Test
+  void successDeleteImageMaterialFromS3AI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    MaterialController controller =
+        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+    when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+
+    ResponseEntity<ApiResponse> responseEntity = controller.deleteMaterial(materialId);
+    assertEquals(HttpStatus.NO_CONTENT, responseEntity.getStatusCode());
+    var inOrder = inOrder(materialService, s3Service);
+    inOrder.verify(materialService).delete(testMaterial);
+    inOrder.verify(s3Service).delete(s3ObjectKey);
+  }
+
+  @Test
+  void successDeleteImageMaterialS3DeleteFailsAI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    MaterialController controller =
+        new MaterialController(materialService, userMaterialAccessService, userService, s3Service, String.valueOf(Boolean.TRUE));
+    when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+    doThrow(new RuntimeException("S3 unavailable")).when(s3Service).delete(s3ObjectKey);
+
+    ResponseEntity<ApiResponse> responseEntity = controller.deleteMaterial(materialId);
     assertEquals(HttpStatus.NO_CONTENT, responseEntity.getStatusCode());
     verify(materialService).delete(testMaterial);
   }

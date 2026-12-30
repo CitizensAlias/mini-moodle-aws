@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.example.mini.moodle.aws.config.PasswordConfig;
 import com.example.mini.moodle.aws.user.UserRepository;
 import com.example.mini.moodle.aws.user.models.User;
 import java.time.Instant;

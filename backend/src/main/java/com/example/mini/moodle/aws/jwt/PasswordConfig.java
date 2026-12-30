@@ -1,4 +1,4 @@
-package com.example.mini.moodle.aws.config;
+package com.example.mini.moodle.aws.jwt;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
