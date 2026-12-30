@@ -71,7 +71,7 @@ public class UserController {
    *
    * @return a response containing the users
    */
-  @GetMapping()
+  @GetMapping
   public ResponseEntity<UserListResponse> all() {
     List<User> users = userService.findAll();
     List<UserResponse> userResponses =

@@ -15,6 +15,7 @@ import com.example.mini.moodle.aws.materials.models.ImageMaterial;
 import com.example.mini.moodle.aws.materials.models.Material;
 import com.example.mini.moodle.aws.materials.models.MaterialType;
 import com.example.mini.moodle.aws.materials.models.TextMaterial;
+import com.example.mini.moodle.aws.s3.S3Service;
 import com.example.mini.moodle.aws.user.UserService;
 import com.example.mini.moodle.aws.user.dto.response.UserListResponse;
 import com.example.mini.moodle.aws.user.dto.response.UserResponse;
@@ -26,6 +27,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.ObjectUtils;
@@ -40,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** REST controller for handling material requests. */
+@Slf4j
 @RestController
 @RequestMapping("/api/materials")
 public class MaterialController {
@@ -47,21 +51,30 @@ public class MaterialController {
   private final MaterialService materialService;
   private final UserMaterialAccessService userMaterialAccessService;
   private final UserService userService;
+  private final S3Service s3Service;
+  private final Boolean activeS3;
 
   /**
-   * Constructs a {@code MaterialController} with the required services.
+   * Creates the controller with its required services and the S3 storage setting.
    *
-   * @param materialService service for managing materials
-   * @param userMaterialAccessService service for managing user access to materials
-   * @param userService service for managing user-related operations
+   * @param materialService the service for managing materials
+   * @param userMaterialAccessService the service for managing user access to materials
+   * @param userService the service for looking up users
+   * @param s3Service the service for storing image content in S3
+   * @param activeBucket the value of {@code s3.bucket.active}; if {@code "true"} (ignoring case),
+   *     image content is stored in S3, otherwise in the database
    */
   public MaterialController(
       MaterialService materialService,
       UserMaterialAccessService userMaterialAccessService,
-      UserService userService) {
+      UserService userService,
+      S3Service s3Service,
+      @Value("${s3.bucket.active}") String activeBucket) {
     this.materialService = materialService;
     this.userMaterialAccessService = userMaterialAccessService;
     this.userService = userService;
+    this.s3Service = s3Service;
+    this.activeS3 = Boolean.parseBoolean(activeBucket);
   }
 
   /**
@@ -69,7 +82,7 @@ public class MaterialController {
    *
    * @return a response containing the materials
    */
-  @GetMapping()
+  @GetMapping
   public ResponseEntity<MaterialListResponse> all() {
     List<Material> materials = materialService.findAll();
     return ResponseEntity.ok().body(createMaterialResponse(materials));
@@ -106,7 +119,7 @@ public class MaterialController {
    * @param materialCreateRequest the details of the material to create
    * @return a response containing the result of the operation
    */
-  @PostMapping()
+  @PostMapping
   public ResponseEntity<ApiResponse> createMaterial(
       @RequestBody MaterialCreateRequest materialCreateRequest) {
     if (ObjectUtils.isEmpty(materialCreateRequest)
@@ -138,14 +151,27 @@ public class MaterialController {
       UUID id = materialService.saveText(textMaterial);
       return findMaterial(id);
     } else {
-      ImageMaterial imageMaterial =
-          ImageMaterial.builder()
-              .type(parsedMaterialType)
-              .displayName(materialCreateRequest.displayName())
-              .description(materialCreateRequest.description())
-              .s3ObjectKey(materialCreateRequest.content())
-              .build();
-      UUID id = materialService.saveImage(imageMaterial);
+      UUID id;
+      try {
+        String s3Key;
+        if (Boolean.TRUE.equals(activeS3)) {
+          s3Key = s3Service.upload(null, materialCreateRequest.content());
+        } else {
+          s3Key = materialCreateRequest.content();
+        }
+
+        ImageMaterial imageMaterial =
+            ImageMaterial.builder()
+                .type(parsedMaterialType)
+                .displayName(materialCreateRequest.displayName())
+                .description(materialCreateRequest.description())
+                .s3ObjectKey(s3Key)
+                .build();
+        id = materialService.saveImage(imageMaterial);
+      } catch (Exception unused) {
+        return ResponseEntity.badRequest()
+            .body(new ErrorResponse("Malformed body or invalid values"));
+      }
       return findMaterial(id);
     }
   }
@@ -168,7 +194,14 @@ public class MaterialController {
           .body(new ErrorResponse("Material not found"));
     }
 
-    materialService.delete(materialOptional.get());
+    Material material = materialOptional.get();
+    List<ImageMaterial> imageMaterials = List.of();
+    if (Boolean.TRUE.equals(activeS3) && material.getType().equals(MaterialType.IMAGE)) {
+      imageMaterials = materialService.findImageMaterialsByMaterials(List.of(material));
+    }
+
+    materialService.delete(material);
+    imageMaterials.forEach(image -> deleteS3Object(image.getS3ObjectKey()));
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
   }
 
@@ -204,12 +237,30 @@ public class MaterialController {
       textMaterial.setContent(materialUpdateRequest.content());
       materialService.saveText(textMaterial);
     } else {
-      ImageMaterial imageMaterial =
-          materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
-      imageMaterial.setDisplayName(materialUpdateRequest.displayName());
-      imageMaterial.setDescription(materialUpdateRequest.description());
-      imageMaterial.setS3ObjectKey(materialUpdateRequest.content());
-      materialService.saveImage(imageMaterial);
+      String oldS3Key;
+      try {
+        String s3Key;
+        if (Boolean.TRUE.equals(activeS3)) {
+          s3Key = s3Service.upload(null, materialUpdateRequest.content());
+        } else {
+          s3Key = materialUpdateRequest.content();
+        }
+
+        ImageMaterial imageMaterial =
+            materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
+        oldS3Key = imageMaterial.getS3ObjectKey();
+        imageMaterial.setDisplayName(materialUpdateRequest.displayName());
+        imageMaterial.setDescription(materialUpdateRequest.description());
+        imageMaterial.setS3ObjectKey(s3Key);
+        materialService.saveImage(imageMaterial);
+      } catch (Exception unused) {
+        return ResponseEntity.badRequest()
+            .body(new ErrorResponse("Malformed body or invalid values"));
+      }
+
+      if (Boolean.TRUE.equals(activeS3)) {
+        deleteS3Object(oldS3Key);
+      }
     }
 
     return findMaterial(materialId);
@@ -375,7 +426,7 @@ public class MaterialController {
               materialService.findTextMaterialsByMaterials(List.of(material)).getFirst());
     } else {
       response =
-          ImageMaterialResponseTransformer.transform(
+          createImageMaterialResponse(
               materialService.findImageMaterialsByMaterials(List.of(material)).getFirst());
     }
 
@@ -406,9 +457,36 @@ public class MaterialController {
             .findImageMaterialsByMaterials(
                 materialMap.getOrDefault(MaterialType.IMAGE, new ArrayList<>()))
             .stream()
-            .map(ImageMaterialResponseTransformer::transform)
+            .map(this::createImageMaterialResponse)
             .toList());
 
     return new MaterialListResponse(responseMaterials);
+  }
+
+  /**
+   * Deletes an object that is no longer referenced. The database change has already been stored at
+   * this point, so a failure is only logged and does not fail the request.
+   *
+   * @param s3Key the key of the object to delete
+   */
+  private void deleteS3Object(String s3Key) {
+    try {
+      s3Service.delete(s3Key);
+    } catch (Exception exception) {
+      log.warn("Could not delete unused S3 object", exception);
+    }
+  }
+
+  /**
+   * Creates the response for an image material, loading its content from S3 if S3 is active.
+   *
+   * @param imageMaterial the image material to transform
+   * @return the response containing the image content
+   */
+  private MaterialResponse createImageMaterialResponse(ImageMaterial imageMaterial) {
+    if (Boolean.TRUE.equals(activeS3)) {
+      imageMaterial.setS3ObjectKey(s3Service.download(imageMaterial.getS3ObjectKey()));
+    }
+    return ImageMaterialResponseTransformer.transform(imageMaterial);
   }
 }
