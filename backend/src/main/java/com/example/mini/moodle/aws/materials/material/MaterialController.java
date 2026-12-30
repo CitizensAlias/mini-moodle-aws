@@ -27,8 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,11 +43,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** REST controller for handling material requests. */
+@Slf4j
 @RestController
 @RequestMapping("/api/materials")
 public class MaterialController {
-
-  private static final Logger LOGGER = LoggerFactory.getLogger(MaterialController.class);
 
   private final MaterialService materialService;
   private final UserMaterialAccessService userMaterialAccessService;
@@ -56,6 +54,16 @@ public class MaterialController {
   private final S3Service s3Service;
   private final Boolean activeS3;
 
+  /**
+   * Creates the controller with its required services and the S3 storage setting.
+   *
+   * @param materialService the service for managing materials
+   * @param userMaterialAccessService the service for managing user access to materials
+   * @param userService the service for looking up users
+   * @param s3Service the service for storing image content in S3
+   * @param activeBucket the value of {@code s3.bucket.active}; if {@code "true"} (ignoring case),
+   *     image content is stored in S3, otherwise in the database
+   */
   public MaterialController(
       MaterialService materialService,
       UserMaterialAccessService userMaterialAccessService,
@@ -465,7 +473,7 @@ public class MaterialController {
     try {
       s3Service.delete(s3Key);
     } catch (Exception exception) {
-      LOGGER.warn("Could not delete unused S3 object", exception);
+      log.warn("Could not delete unused S3 object", exception);
     }
   }
 
