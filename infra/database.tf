@@ -24,6 +24,9 @@ resource "aws_db_instance" "postgres" {
   backup_retention_period = 7
   backup_window           = "00:00-00:30"
 
+  iam_database_authentication_enabled = true
+  apply_immediately                   = true
+
   enabled_cloudwatch_logs_exports = [
     "postgresql"
   ]

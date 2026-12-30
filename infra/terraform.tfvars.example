@@ -1,5 +1,10 @@
 ########################################
+# S3 - Bucket
+########################################
+bucket_name = "replace_me"
+
+########################################
 # Backend
 ########################################
-admin_password =
-jwt_secret =
+admin_password = "replace_me"
+jwt_secret = "replace_me"

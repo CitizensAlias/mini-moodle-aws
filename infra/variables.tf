@@ -15,6 +15,9 @@ variable "instance_class" {
 
 data "aws_caller_identity" "current" {}
 
+locals {
+  lab_role_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/LabRole"
+}
 
 ########################################
 # Networking variables
@@ -75,6 +78,22 @@ variable "database_username" {
   description = "Username of the database"
   type        = string
   default     = "postgres"
+}
+
+
+########################################
+# S3 variables
+########################################
+variable "bucket_name" {
+  description = "Name of the S3-Bucket"
+  type        = string
+  default     = "bucket"
+}
+
+variable "bucket_active" {
+  description = "If active the files will be saved in the s3-bucket otherwise in the db."
+  type        = string
+  default     = "true"
 }
 
 
