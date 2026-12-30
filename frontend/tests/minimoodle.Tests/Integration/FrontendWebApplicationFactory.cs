@@ -18,7 +18,7 @@ public sealed class FrontendWebApplicationFactory : WebApplicationFactory<Progra
                 ["BACKEND_API_URL"] = "http://localhost:8080"
             });
         });
-        builder.ConfigureTestServices(services =>
+        builder.ConfigureServices(services =>
         {
             services.AddDataProtection().UseEphemeralDataProtectionProvider();
         });
