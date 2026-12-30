@@ -117,7 +117,7 @@ flowchart TB
 
 | AWS service | Used for |
 |---|---|
-| S3 (1 bucket) | Private storage for uploaded images |
+| S3 (1 bucket) | Private storage for uploaded images<ul><li>Public access blocked, HTTPS only</li><li>Encryption at rest (AES-256)</li><li>Versioning active</li><li>Lifecycle: Glacier after 90 days, deletion after 365 days</li></ul> |
 | Route 53 + ACM | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
 | Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect, health checks, entry point for the whole application |
 | ECS Fargate| Runs two tasks with one container (frontend or backend)|
