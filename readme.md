@@ -200,7 +200,7 @@ The application implements the following tests:
   - Integration-Tests: Testing the integration of multiple components e.g. DB and JDBC using testcontainers. S3 is simulated with a LocalStack container, so no AWS account is needed (S3ServiceIT).
   - System-Tests: Used Selenium to test end-to-end user workflows.
   - Smoke-Test: (NOT YET IMPLEMENTED) - Identifying the most important tests.
-  - Regression-Tests: (NOT YET IMPLEMENTED)
+  - Regression-Tests: When changes are getting pushed to main the frontend and backend tests are running automatically, gurateening 
   - Flaky tests get caught by maven plugin.
   - Mutation-Tests: Mutation tests run every night at 00:00 and the result can be checked via badge.
 - Frontend:
