@@ -17,7 +17,7 @@ locals {
 }
 
 # Block public access to the bucket.
-resource "aws_s3_bucket_public_access_block" "app_data" {
+resource "aws_s3_bucket_public_access_block" "mini-moodle-aws" {
   bucket = local.bucket_name
 
   # Blocks new public access control list.
