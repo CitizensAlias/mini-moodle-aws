@@ -28,22 +28,40 @@ variable "vpc_cidr_block" {
   default     = "10.0.0.0/16"
 }
 
-variable "mini_moodle_aws_cidr_block" {
-  description = "Application CIDR block"
+variable "load_balancer_cidr_block1" {
+  description = "Load balancer CIDR block public subnet 1"
   type        = string
   default     = "10.0.1.0/24"
 }
 
-variable "database_cidr_block1" {
-  description = "Application CIDR block"
+variable "load_balancer_cidr_block2" {
+  description = "Load balancer CIDR block public subnet 2"
   type        = string
   default     = "10.0.2.0/24"
 }
 
-variable "database_cidr_block2" {
-  description = "Application CIDR block"
+variable "mini_moodle_aws_cidr_block1" {
+  description = "Application CIDR block private subnet 1"
   type        = string
   default     = "10.0.3.0/24"
+}
+
+variable "mini_moodle_aws_cidr_block2" {
+  description = "Application CIDR block private subnet 2"
+  type        = string
+  default     = "10.0.4.0/24"
+}
+
+variable "database_cidr_block1" {
+  description = "Database CIDR block private subnet 1"
+  type        = string
+  default     = "10.0.5.0/24"
+}
+
+variable "database_cidr_block2" {
+  description = "Database CIDR block private subnet 2"
+  type        = string
+  default     = "10.0.6.0/24"
 }
 
 
@@ -78,6 +96,12 @@ variable "database_username" {
   description = "Username of the database"
   type        = string
   default     = "postgres"
+}
+
+variable "database_port" {
+  description = "Database access port"
+  type        = number
+  default     = 5432
 }
 
 
@@ -150,4 +174,10 @@ variable "frontend_image" {
   description = "Full GHCR image, including tag"
   type        = string
   default     = "ghcr.io/citizensalias/mini-moodle-aws-frontend:latest"
+}
+
+variable "frontend_port" {
+  description = "Frontend access port"
+  type        = number
+  default     = 5000
 }

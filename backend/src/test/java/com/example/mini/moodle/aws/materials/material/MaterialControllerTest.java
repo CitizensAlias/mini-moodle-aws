@@ -134,14 +134,14 @@ public class MaterialControllerTest {
     when(materialService.findAll()).thenReturn(List.of(testMaterial));
     when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
         .thenReturn(List.of(testImageMaterial));
-    when(s3Service.download(s3ObjectKey)).thenReturn(content);
+    when(s3Service.presignDownload(s3ObjectKey)).thenReturn(content);
 
     ResponseEntity<MaterialListResponse> responseEntity = controller.all();
     assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     assertNotNull(responseEntity.getBody());
     assertEquals(1, responseEntity.getBody().materials().size());
     assertEquals(content, responseEntity.getBody().materials().getFirst().content());
-    verify(s3Service).download(s3ObjectKey);
+    verify(s3Service).presignDownload(s3ObjectKey);
   }
 
   @Test
@@ -233,14 +233,14 @@ public class MaterialControllerTest {
     when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
     when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
         .thenReturn(List.of(testImageMaterial));
-    when(s3Service.download(s3ObjectKey)).thenReturn(content);
+    when(s3Service.presignDownload(s3ObjectKey)).thenReturn(content);
 
     ResponseEntity<ApiResponse> responseEntity = controller.getMaterial(authorization, materialId);
     assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
     MaterialResponse materialResponse =
         assertInstanceOf(MaterialResponse.class, responseEntity.getBody());
     assertEquals(content, materialResponse.content());
-    verify(s3Service).download(s3ObjectKey);
+    verify(s3Service).presignDownload(s3ObjectKey);
   }
 
   @Test
@@ -561,6 +561,39 @@ public class MaterialControllerTest {
     var inOrder = inOrder(materialService, s3Service);
     inOrder.verify(materialService).saveImage(testImageMaterial);
     inOrder.verify(s3Service).delete(s3ObjectKey);
+  }
+
+  @Test
+  void successUpdateImageMaterialKeepsS3ObjectAI() {
+    testMaterial.setType(MaterialType.IMAGE);
+    String presignedUrl = "https://bucket.s3.amazonaws.com/" + s3ObjectKey + "?X-Amz-Signature=abc";
+    String newDisplayName = UUID.randomUUID().toString();
+    MaterialController controller =
+        new MaterialController(
+            materialService,
+            userMaterialAccessService,
+            userService,
+            s3Service,
+            String.valueOf(Boolean.TRUE));
+    when(materialService.findByMaterialId(materialId)).thenReturn(Optional.of(testMaterial));
+    when(materialService.findImageMaterialsByMaterials(List.of(testMaterial)))
+        .thenReturn(List.of(testImageMaterial));
+    when(materialService.saveImage(testImageMaterial))
+        .thenAnswer(invocation -> {
+          ImageMaterial saved = invocation.getArgument(0);
+          assertEquals(s3ObjectKey, saved.getS3ObjectKey());
+          assertEquals(newDisplayName, saved.getDisplayName());
+          return materialId;
+        });
+    when(s3Service.presignDownload(s3ObjectKey)).thenReturn(presignedUrl);
+
+    ResponseEntity<ApiResponse> responseEntity =
+        controller.updateMaterial(
+            new MaterialUpdateRequest(newDisplayName, description, presignedUrl), materialId);
+
+    assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    verify(s3Service, never()).upload(any(), any());
+    verify(s3Service, never()).delete(any());
   }
 
   @Test

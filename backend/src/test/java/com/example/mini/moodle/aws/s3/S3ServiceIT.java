@@ -3,6 +3,8 @@ package com.example.mini.moodle.aws.s3;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.InputStream;
+import java.net.URI;
 import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,14 +23,14 @@ import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.ResponseBytes;
-import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Testcontainers
 @SpringBootTest(classes = {S3Config.class, S3Service.class})
@@ -128,33 +130,22 @@ public class S3ServiceIT {
   }
 
   @Test
-  void failDownloadNullBase64() {
-    assertThatThrownBy(() -> s3Service.download(null)).isInstanceOf(IllegalArgumentException.class);
+  void failPresignDownloadEmptyKeyAI() {
+    assertThatThrownBy(() -> s3Service.presignDownload(null))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> s3Service.presignDownload(""))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
-  void failDownloadEmptyBase64() {
-    assertThatThrownBy(() -> s3Service.download("")).isInstanceOf(IllegalArgumentException.class);
-  }
+  void successPresignDownloadAI() throws Exception {
+    String url = s3Service.presignDownload(s3Service.upload(null, base64));
+    byte[] expectedBytes = Base64.getDecoder().decode(base64.substring(base64.indexOf(',') + 1));
 
-  @Test
-  void successDownloadAI() {
-    String resultKey = "files/" + UUID.randomUUID();
-    String content = base64.substring(base64.indexOf(',') + 1);
-    localstackClient.putObject(
-        PutObjectRequest.builder()
-            .bucket(BUCKET_NAME)
-            .key(resultKey)
-            .contentType("image/gif")
-            .build(),
-        RequestBody.fromBytes(Base64.getDecoder().decode(content)));
-
-    assertThat(s3Service.download(resultKey)).isEqualTo(base64);
-  }
-
-  @Test
-  void successUploadDownloadRoundTripAI() {
-    assertThat(s3Service.download(s3Service.upload(null, base64))).isEqualTo(base64);
+    assertThat(url).contains("X-Amz-Expires=300");
+    try (InputStream inputStream = URI.create(url).toURL().openStream()) {
+      assertThat(inputStream.readAllBytes()).isEqualTo(expectedBytes);
+    }
   }
 
   @Test
@@ -167,7 +158,11 @@ public class S3ServiceIT {
   void successDeleteAI() {
     String resultKey = s3Service.upload(null, base64);
     s3Service.delete(resultKey);
-    assertThatThrownBy(() -> s3Service.download(resultKey)).isInstanceOf(NoSuchKeyException.class);
+    assertThatThrownBy(
+            () ->
+                localstackClient.getObjectAsBytes(
+                    GetObjectRequest.builder().bucket(BUCKET_NAME).key(resultKey).build()))
+        .isInstanceOf(NoSuchKeyException.class);
   }
 
   @TestConfiguration
@@ -183,6 +178,19 @@ public class S3ServiceIT {
               StaticCredentialsProvider.create(
                   AwsBasicCredentials.create(localstack.getAccessKey(), localstack.getSecretKey())))
           .forcePathStyle(true)
+          .build();
+    }
+
+    @Bean
+    @Primary
+    S3Presigner localStackS3Presigner() {
+      return S3Presigner.builder()
+          .endpointOverride(localstack.getEndpoint())
+          .region(Region.of(localstack.getRegion()))
+          .credentialsProvider(
+              StaticCredentialsProvider.create(
+                  AwsBasicCredentials.create(localstack.getAccessKey(), localstack.getSecretKey())))
+          .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
           .build();
     }
   }
