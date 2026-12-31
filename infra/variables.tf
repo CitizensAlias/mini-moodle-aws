@@ -122,14 +122,18 @@ variable "bucket_active" {
 
 
 ########################################
-# Backend configuration
+# ECS variables
 ########################################
-variable "backend_image" {
-  description = "Full GHCR image, including tag"
-  type        = string
-  default     = "ghcr.io/citizensalias/mini-moodle-aws-backend:latest"
+variable "desired_count" {
+  description = "Number of running tasks. Set to 0 until the images are pushed to ECR."
+  type        = number
+  default     = 2
 }
 
+
+########################################
+# Backend configuration
+########################################
 variable "backend_port" {
   description = "Backend access port"
   type        = number
@@ -170,12 +174,6 @@ variable "jwt_expiration" {
 ########################################
 # Frontend configuration
 ########################################
-variable "frontend_image" {
-  description = "Full GHCR image, including tag"
-  type        = string
-  default     = "ghcr.io/citizensalias/mini-moodle-aws-frontend:latest"
-}
-
 variable "frontend_port" {
   description = "Frontend access port"
   type        = number

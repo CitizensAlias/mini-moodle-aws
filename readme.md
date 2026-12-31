@@ -28,6 +28,7 @@ A small web platform for distributing learning materials (text and images) to se
 ### 2.0 Glossary
 * **ACM (AWS Certificate Manager)** - handles provisioning, management, and deployment of SSL/TLS certificates.
 * **S3 (Simple Storage Service)** - provides scalable object storage for data, backups, and Terraform state files.
+* **ECR (Elastic Container Registry)** - stores the Docker images of the frontend and backend.
 * **ECS (Elastic Container Service)** - orchestrates and manages Docker containers.
 * **ECS Fargate** - runs containers serverless without managing underlying EC2 instances.
 * **R53 (Amazon Route 53)** - provides scalable DNS routing to translate domain names into IP addresses.
@@ -68,9 +69,9 @@ flowchart LR
 ```mermaid
 flowchart TB
     User[Browser]
-    GHCR[GHCR<br/>frontend + backend images]
 
     subgraph AWS[AWS region us-east-1]
+        ECR[ECR<br/>frontend + backend images]
         R53[Route 53, planned<br/>somedomain.de]
         ACM[ACM certificate, planned<br/>somedomain.de]
         S3IMG[(S3: uploads bucket<br/>private)]
@@ -101,7 +102,7 @@ flowchart TB
     BE -->|:5432| RDS
     BE -->|AWS SDK, HTTPS| S3IMG
     User -->|HTTPS, presigned URL| S3IMG
-    GHCR -.->|image pull via IGW| TASK
+    ECR -.->|image pull via IGW| TASK
     SM -.->|DB password, JWT secret,<br/>admin seed| BE
     FE -.->|logs| CW
     BE -.->|logs| CW
@@ -115,7 +116,7 @@ flowchart TB
     classDef shared fill:#a66321,color:#fff,stroke:#6e4014,stroke-width:2px
 
     class FE frontend
-    class BE,GHCR,SM,S3IMG backend
+    class BE,ECR,SM,S3IMG backend
     class RDS database
     class R53,ACM,CW,ALB,IGW shared
 ```
@@ -126,6 +127,7 @@ flowchart TB
 | Route 53 + ACM (planned) | Domain `somedomain.de` pointing to the ALB (alias record) and its free TLS certificate (DNS validation) |
 | Application Load Balancer | HTTPS termination, HTTP to HTTPS redirect (both planned, currently HTTP :80), health checks, sticky sessions (cookie, 1 hour), entry point for the whole application |
 | ECS Fargate | Runs two identical tasks, each with a frontend and a backend container |
+| ECR (2 repositories) | Docker images of the frontend and backend, scanned on push, only the last 10 images are kept |
 | RDS PostgreSQL | Relational data |
 | Secrets Manager | JWT secret, initial admin password and database password (managed by RDS) |
 | CloudWatch | Logs of both containers and the database (retention 7 days), alarm (planned) |
@@ -142,7 +144,7 @@ flowchart TB
 |---|---|---|---|
 | mini-moodle-aws-alb | ALB | public | Inbound 443 (planned) and 80 from the internet (80 will only redirect to HTTPS). All outbound. |
 | ecs-task-from-and-to-load-balancer | ECS task | private | Inbound and outbound 5000 within the VPC. Backend port 8080 is not opened, it is reachable only via `localhost` inside the task. |
-| ghcr-image-security-group | ECS task | private | Outbound 443 to pull docker images and reach AWS services. |
+| outbound-http-security-group | ECS task | private | Outbound 443 to pull docker images and reach AWS services. |
 | backend-to-database-security-group | ECS task | private | Outbound 5432 within the VPC. |
 | database-from-backend--security-group | RDS | private | Inbound 5432 from the backend only. |
 
@@ -187,10 +189,93 @@ flowchart LR
 | `.github/workflows/deploy.yml` | Push to main | Docker build, Trivy scan, push to GHCR |
 
 ## 4. Local Development
-(NOT YET IMPLEMENTED)
+Requires Docker, Java 25 and .NET 10. All commands start from the project root. On Windows, use Git Bash or WSL.
+
+### 4.1 Backend and database
+1. Copy `.env.example` to `.env`, open it in a text editor and replace every `replace_me`:
+
+| Variable | Description | Example |
+|---|---|---|
+| `HOST_DB` | Host of the database, the port is always 5432 | `localhost` |
+| `POSTGRES_DB` | Name of the database | `postgres` |
+| `POSTGRES_PASSWORD` | Password of the database user `postgres` | any password |
+| `ADMIN_CREATION` | Creates an admin on startup if no user exists yet | `true` |
+| `ADMIN_USERNAME` | Username of this admin | `admin` |
+| `ADMIN_PASSWORD` | Password of this admin | any password |
+| `JWT_SECRET` | Key used to sign the login tokens, Base64 encoded and at least 32 bytes long | output of `openssl rand -base64 32` |
+| `JWT_EXPIRATION` | Validity of a login token in seconds | `900` |
+| `S3_BUCKET_NAME` | Name of the S3 bucket for images, must be set even if S3 is not used | any value |
+| `S3_BUCKET_REGION` | AWS region of the bucket | `us-east-1` |
+| `S3_BUCKET_ACTIVE` | `true` stores images in S3 (needs an existing bucket and AWS credentials), `false` in the database | `false` |
+| `ASPNETCORE_ENVIRONMENT` | Environment of the frontend, only used if it runs in Docker | `Development` |
+| `BACKEND_API_URL` | Backend URL for the frontend, only used if it runs in Docker | `http://host.docker.internal:8080` |
+
+2. Build and start the database:
+```bash
+cd docker
+docker compose up -d --build db
+```
+
+3. Go back to the project root and start the backend. It creates the tables and the admin, and runs on http://localhost:8080:
+```bash
+cd ..
+cd backend
+./mvnw spring-boot:run
+```
+
+### 4.2 Frontend
+Start the frontend in a second terminal, then open http://localhost:5000 and log in with the admin from `.env`:
+```bash
+cd frontend
+dotnet run
+```
 
 ## 5. Deployment
-(NOT YET IMPLEMENTED)
+Requires an AWS account with the role `LabRole` (AWS Learner Lab), Terraform, the AWS CLI, Docker and Java 25. All commands start from the project root. On Windows, use Git Bash or WSL.
+
+1. Start the lab and copy the credentials from *AWS Details -> AWS CLI* into the file `~/.aws/credentials`. They have to be replaced after every lab restart. Test them with:
+```bash
+aws ec2 describe-availability-zones --region us-east-1
+```
+
+2. Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars`, open it in a text editor and replace every `replace_me`:
+
+| Variable | Description | Example |
+|---|---|---|
+| `bucket_name` | Name of the S3 bucket for images, must be globally unique. Only lowercase letters, numbers and hyphens, 3 to 63 characters | `mini-moodle-<random-text>` |
+| `admin_password` | Password of the application admin (username `admin`) | any password |
+| `jwt_secret` | Key used to sign the login tokens, Base64 encoded and at least 32 bytes long | output of `openssl rand -base64 32` |
+
+All other variables have default values, see `infra/variables.tf`.
+
+3. Create the infrastructure without starting any tasks, since the image repositories are still empty. Creating the database can take up to 20 minutes:
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra apply -var="desired_count=0"
+```
+
+4. Build the images. Replace `<account-id>` with the output of the first command:
+```bash
+aws sts get-caller-identity --query Account --output text
+ECR="<account-id>.dkr.ecr.us-east-1.amazonaws.com"
+
+(cd backend && ./mvnw clean package -DskipTests)
+docker build --platform linux/amd64 -f docker/Dockerfile -t "$ECR/mini-moodle-aws-backend:latest" .
+docker build --platform linux/amd64 -f frontend/Dockerfile -t "$ECR/mini-moodle-aws-frontend:latest" ./frontend
+```
+
+5. Log in to ECR and push the images, in the same terminal as step 4:
+```bash
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "$ECR"
+docker push "$ECR/mini-moodle-aws-backend:latest"
+docker push "$ECR/mini-moodle-aws-frontend:latest"
+```
+
+6. Start the tasks and open the printed URL. It can take some minutes until the backend and frontend are ready, until then the page may show an error:
+```bash
+terraform -chdir=infra apply
+terraform -chdir=infra output frontend_url
+```
 
 ## 6. Repository Layout
 

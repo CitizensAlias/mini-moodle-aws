@@ -1,7 +1,7 @@
 ########################################
 # Database
 ########################################
-FROM postgres:19
+FROM postgres:19 AS database
 USER postgres
 
 
