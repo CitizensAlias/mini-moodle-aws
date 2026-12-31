@@ -3,7 +3,7 @@
 ########################################
 # Create bucket via CLI since a normal ressource causes error 
 # on repeated plan. 
-resource "terraform_data" "mini-moodle-aws-bucket" {
+resource "terraform_data" "mini_moodle_aws_bucket" {
   input            = var.bucket_name
   triggers_replace = [var.bucket_name, var.aws_region]
   provisioner "local-exec" {
@@ -12,12 +12,12 @@ resource "terraform_data" "mini-moodle-aws-bucket" {
 }
 
 locals {
-  bucket_name = terraform_data.mini-moodle-aws-bucket.output
-  bucket_arn  = "arn:aws:s3:::${terraform_data.mini-moodle-aws-bucket.output}"
+  bucket_name = terraform_data.mini_moodle_aws_bucket.output
+  bucket_arn  = "arn:aws:s3:::${terraform_data.mini_moodle_aws_bucket.output}"
 }
 
 # Block public access to the bucket.
-resource "aws_s3_bucket_public_access_block" "mini-moodle-aws" {
+resource "aws_s3_bucket_public_access_block" "mini_moodle_aws" {
   bucket = local.bucket_name
 
   # Blocks new public access control list.
@@ -31,7 +31,7 @@ resource "aws_s3_bucket_public_access_block" "mini-moodle-aws" {
 }
 
 # Enables versioning - overwriting or deleting can be restored.
-resource "aws_s3_bucket_versioning" "mini-moodle-aws" {
+resource "aws_s3_bucket_versioning" "mini_moodle_aws" {
   bucket = local.bucket_name
 
   versioning_configuration {
@@ -40,7 +40,7 @@ resource "aws_s3_bucket_versioning" "mini-moodle-aws" {
 }
 
 # Encrypts the saved files.
-resource "aws_s3_bucket_server_side_encryption_configuration" "mini-moodle-aws" {
+resource "aws_s3_bucket_server_side_encryption_configuration" "mini_moodle_aws" {
   bucket = local.bucket_name
 
   rule {
@@ -50,7 +50,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "mini-moodle-aws" 
   }
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "mini-moodle-aws" {
+resource "aws_s3_bucket_lifecycle_configuration" "mini_moodle_aws" {
   bucket = local.bucket_name
 
   rule {
@@ -72,7 +72,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "mini-moodle-aws" {
   }
 }
 
-resource "aws_s3_bucket_policy" "mini-moodle-aws" {
+resource "aws_s3_bucket_policy" "mini_moodle_aws" {
   bucket = local.bucket_name
 
   policy = jsonencode({
