@@ -5,7 +5,11 @@ env:
   POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
   JWT_SECRET: ${{ secrets.JWT_SECRET }}
   ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-  JWT_EXPIRATION: ${{ secrets.JWT_EXPIRATION }}
+  JWT_EXPIRATION: ${{ vars.JWT_EXPIRATION }}
+  S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+  S3_BUCKET_REGION: ${{ vars.S3_BUCKET_REGION }}
+  S3_BUCKET_ACTIVE: ${{ vars.S3_BUCKET_ACTIVE }}
+  HOST_DB: ${{ vars.HOST_DB }}
 
 on:
   schedule:
@@ -38,5 +42,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pitest-report
-          path: target/pit-reports/
+          path: backend/target/pit-reports/
           if-no-files-found: warn
