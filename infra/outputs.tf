@@ -1,5 +1,19 @@
 ########################################
-# Network
+# Load balancer
+########################################
+output "load_balancer" {
+  description = "Id of the application load balancer"
+  value       = aws_lb.mini-moodle-aws.id
+}
+
+output "frontend_url" {
+  description = "URL to call in the browser to open the frontend"
+  value       = "http://${aws_lb.mini-moodle-aws.dns_name}"
+}
+
+
+########################################
+# Cloudwatch
 ########################################
 output "database_log_path" {
   description = "Path of the database logs."
@@ -14,6 +28,15 @@ output "backend_log_path" {
 output "frontend_log_path" {
   description = "Path of the frontend logs."
   value       = aws_cloudwatch_log_group.frontend_logs.name
+}
+
+
+########################################
+# S3 Bucket
+########################################
+output "s3_bucket" {
+  description = "Id of the S3 bucket"
+  value       = terraform_data.mini-moodle-aws-bucket.id
 }
 
 
@@ -39,14 +62,14 @@ output "ecs_cluster_name" {
   value       = aws_ecs_cluster.mini-moodle-aws.name
 }
 
-output "backend_id" {
-  description = "ID of the backend service"
-  value       = aws_ecs_service.backend.id
+output "mini_moodle_aws_id" {
+  description = "ID of the mini-moodle-aws service"
+  value       = aws_ecs_service.mini-moodle-aws.id
 }
 
-output "backend_task_id" {
-  description = "ID of the backend task"
-  value       = aws_ecs_task_definition.backend.id
+output "mini_moodle_aws_task_id" {
+  description = "ID of the mini-moodle-aws task"
+  value       = aws_ecs_task_definition.mini-moodle-aws.id
 }
 
 
@@ -58,14 +81,64 @@ output "vpc_id" {
   value       = aws_vpc.mini-moodle-aws.id
 }
 
-output "public_subnet_id" {
-  description = "ID of the public subnet"
-  value       = aws_subnet.mini-moodle-aws.id
+output "load_balancer_subnet_id1" {
+  description = "ID of the first load balancer subnet"
+  value       = aws_subnet.load-balancer1.id
 }
 
-output "subnet_availability_zone" {
-  description = "Availability zone containing the subnet"
-  value       = aws_subnet.mini-moodle-aws.availability_zone
+output "load_balancer_subnet_availability_zone1" {
+  description = "Availability zone containing the first load balancer subnet"
+  value       = aws_subnet.load-balancer1.availability_zone
+}
+
+output "load_balancer_subnet_id2" {
+  description = "ID of the second load balancer subnet"
+  value       = aws_subnet.load-balancer2.id
+}
+
+output "load_balancer_subnet_availability_zone2" {
+  description = "Availability zone containing the second load balancer subnet"
+  value       = aws_subnet.load-balancer2.availability_zone
+}
+
+output "mini_moodle_aws_subnet_id1" {
+  description = "ID of the first application subnet"
+  value       = aws_subnet.mini-moodle-aws1.id
+}
+
+output "mini_moodle_aws_subnet_availability_zone1" {
+  description = "Availability zone containing the first application subnet"
+  value       = aws_subnet.mini-moodle-aws1.availability_zone
+}
+
+output "mini_moodle_aws_subnet_id2" {
+  description = "ID of the second application subnet"
+  value       = aws_subnet.mini-moodle-aws2.id
+}
+
+output "mini_moodle_aws_subnet_availability_zone2" {
+  description = "Availability zone containing the second application subnet"
+  value       = aws_subnet.mini-moodle-aws2.availability_zone
+}
+
+output "database_subnet_id1" {
+  description = "ID of the first database subnet"
+  value       = aws_subnet.database1.id
+}
+
+output "database_subnet_availability_zone1" {
+  description = "Availability zone containing the first database subnet"
+  value       = aws_subnet.database1.availability_zone
+}
+
+output "database_subnet_id2" {
+  description = "ID of the second database subnet"
+  value       = aws_subnet.database2.id
+}
+
+output "database_subnet_availability_zone2" {
+  description = "Availability zone containing the second database subnet"
+  value       = aws_subnet.database2.availability_zone
 }
 
 output "internet_gateway_id" {
@@ -73,8 +146,8 @@ output "internet_gateway_id" {
   value       = aws_internet_gateway.mini-moodle-aws.id
 }
 
-output "public_route_table_id" {
-  description = "ID of the public route table"
+output "route_table_id" {
+  description = "ID of the route table with the internet gateway route"
   value       = aws_route_table.mini-moodle-aws.id
 }
 
@@ -82,6 +155,11 @@ output "public_route_table_id" {
 ########################################
 # Security
 ########################################
+output "load_balancer_security_id" {
+  description = "ID of the application load balancer security group"
+  value       = aws_security_group.mini-moodle-aws-alb.id
+}
+
 output "ghcr_security_id" {
   description = "ID of the ghcr security group"
   value       = aws_security_group.ghcr.id

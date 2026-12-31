@@ -20,6 +20,7 @@ resource "aws_db_instance" "postgres" {
 
   db_subnet_group_name   = aws_db_subnet_group.database.name
   vpc_security_group_ids = [aws_security_group.database-from-backend.id]
+  multi_az               = true
 
   backup_retention_period = 7
   backup_window           = "00:00-00:30"

@@ -1,27 +1,38 @@
 package com.example.mini.moodle.aws.s3;
 
+import java.time.Duration;
 import java.util.Base64;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
-import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 /** Provides operations for uploading and managing objects in an Amazon S3 bucket. */
 @Service
 public class S3Service {
 
+  private static final Duration PRESIGNED_URL_DURATION = Duration.ofMinutes(5);
+
   private final S3Client s3Client;
+  private final S3Presigner s3Presigner;
   private final String bucketName;
 
-  public S3Service(S3Client s3Client, @Value("${s3.bucket.name}") String bucketName) {
+  /**
+   * Creates the service for the configured bucket.
+   *
+   * @param s3Client the client for uploading, downloading and deleting objects
+   * @param s3Presigner the presigner for creating download URLs
+   * @param bucketName the name of the bucket
+   */
+  public S3Service(
+      S3Client s3Client, S3Presigner s3Presigner, @Value("${s3.bucket.name}") String bucketName) {
     this.s3Client = s3Client;
+    this.s3Presigner = s3Presigner;
     this.bucketName = bucketName;
   }
 
@@ -61,24 +72,24 @@ public class S3Service {
   }
 
   /**
-   * Downloads an object from the configured Amazon S3 bucket.
+   * Creates a short-lived URL that allows downloading an object without AWS credentials.
    *
    * @param key the key of the object to download
-   * @return the downloaded object content as a base64 data URI, as accepted by {@link #upload}
-   * @throws IllegalArgumentException if {@code key} is {@code null} or blank
+   * @return the presigned URL
+   * @throws IllegalArgumentException if {@code key} is {@code null} or empty
    */
-  public String download(String key) {
+  public String presignDownload(String key) {
     if (ObjectUtils.isEmpty(key)) {
       throw new IllegalArgumentException("Key is required");
     }
 
-    ResponseBytes<GetObjectResponse> object =
-        s3Client.getObjectAsBytes(GetObjectRequest.builder().bucket(bucketName).key(key).build());
-
-    return "data:"
-        + object.response().contentType()
-        + ";base64,"
-        + Base64.getEncoder().encodeToString(object.asByteArray());
+    return s3Presigner
+        .presignGetObject(presign ->
+            presign
+                .signatureDuration(PRESIGNED_URL_DURATION)
+                .getObjectRequest(object -> object.bucket(bucketName).key(key)))
+        .url()
+        .toString();
   }
 
   /**

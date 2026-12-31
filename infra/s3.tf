@@ -50,6 +50,28 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "mini-moodle-aws" 
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "mini-moodle-aws" {
+  bucket = local.bucket_name
+
+  rule {
+    id     = "mini-moodle-aws-files"
+    status = "Enabled"
+
+    filter {
+      prefix = "files/"
+    }
+
+    transition {
+      days          = 90
+      storage_class = "GLACIER_IR"
+    }
+
+    expiration {
+      days = 365
+    }
+  }
+}
+
 resource "aws_s3_bucket_policy" "mini-moodle-aws" {
   bucket = local.bucket_name
 
@@ -100,26 +122,4 @@ resource "aws_s3_bucket_policy" "mini-moodle-aws" {
       }
     ]
   })
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "mini-moodle-aws" {
-  bucket = local.bucket_name
-
-  rule {
-    id     = "mini-moodle-aws-files"
-    status = "Enabled"
-
-    filter {
-      prefix = "files/"
-    }
-
-    transition {
-      days          = 90
-      storage_class = "GLACIER"
-    }
-
-    expiration {
-      days = 365
-    }
-  }
 }

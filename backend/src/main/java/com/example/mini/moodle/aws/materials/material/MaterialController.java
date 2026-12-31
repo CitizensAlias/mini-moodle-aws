@@ -237,18 +237,24 @@ public class MaterialController {
       textMaterial.setContent(materialUpdateRequest.content());
       materialService.saveText(textMaterial);
     } else {
+      // Clients send the presigned URL back if the image itself was not changed.
+      boolean keepS3Object =
+          Boolean.TRUE.equals(activeS3) && materialUpdateRequest.content().startsWith("https://");
       String oldS3Key;
       try {
+        ImageMaterial imageMaterial =
+            materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
+        oldS3Key = imageMaterial.getS3ObjectKey();
+
         String s3Key;
-        if (Boolean.TRUE.equals(activeS3)) {
+        if (keepS3Object) {
+          s3Key = oldS3Key;
+        } else if (Boolean.TRUE.equals(activeS3)) {
           s3Key = s3Service.upload(null, materialUpdateRequest.content());
         } else {
           s3Key = materialUpdateRequest.content();
         }
 
-        ImageMaterial imageMaterial =
-            materialService.findImageMaterialsByMaterials(List.of(material)).getFirst();
-        oldS3Key = imageMaterial.getS3ObjectKey();
         imageMaterial.setDisplayName(materialUpdateRequest.displayName());
         imageMaterial.setDescription(materialUpdateRequest.description());
         imageMaterial.setS3ObjectKey(s3Key);
@@ -258,7 +264,7 @@ public class MaterialController {
             .body(new ErrorResponse("Malformed body or invalid values"));
       }
 
-      if (Boolean.TRUE.equals(activeS3)) {
+      if (Boolean.TRUE.equals(activeS3) && !keepS3Object) {
         deleteS3Object(oldS3Key);
       }
     }
@@ -478,14 +484,14 @@ public class MaterialController {
   }
 
   /**
-   * Creates the response for an image material, loading its content from S3 if S3 is active.
+   * Creates the response for an image material, with a presigned URL as content if S3 is active.
    *
    * @param imageMaterial the image material to transform
    * @return the response containing the image content
    */
   private MaterialResponse createImageMaterialResponse(ImageMaterial imageMaterial) {
     if (Boolean.TRUE.equals(activeS3)) {
-      imageMaterial.setS3ObjectKey(s3Service.download(imageMaterial.getS3ObjectKey()));
+      imageMaterial.setS3ObjectKey(s3Service.presignDownload(imageMaterial.getS3ObjectKey()));
     }
     return ImageMaterialResponseTransformer.transform(imageMaterial);
   }
